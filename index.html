@@ -950,6 +950,77 @@
       flex-shrink: 0;
     }
 
+    /* POST META HEADER INSIDE POPUP */
+    .popup-post-meta-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+
+    .popup-post-meta-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .popup-post-account {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .popup-post-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 700;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .popup-post-author-wrap {
+      min-width: 0;
+    }
+
+    .popup-post-author {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .popup-post-time {
+      font-size: 11.5px;
+      color: var(--muted);
+      line-height: 1.25;
+      margin-top: 1px;
+    }
+
+    .popup-post-caption {
+      font-size: 13.5px;
+      line-height: 1.42;
+      color: var(--text);
+      white-space: pre-wrap;
+      word-break: break-word;
+      padding-top: 6px;
+      border-top: 1px solid #f0f2f5;
+    }
+
     /* FULL PHOTO GALLERY POPUP ITEMS */
     .gallery-popup-item {
       background: var(--card);
@@ -1984,6 +2055,29 @@
     // ==========================================
     // POPUP MODAL SEMUA FOTO PENUH
     // ==========================================
+    function buildPopupPostMetaHtml(post) {
+      if (!post) return '';
+      const authorName = post.nama || post.username || 'Anggota';
+      const initial = authorName.charAt(0).toUpperCase();
+      const timeText = formatWaktu(post.timestamp);
+      const captionText = (post.caption || '').trim();
+
+      return `
+        <div class="popup-post-meta-card">
+          <div class="popup-post-meta-top">
+            <div class="popup-post-account">
+              <div class="popup-post-avatar">${escapeHtml(initial)}</div>
+              <div class="popup-post-author-wrap">
+                <div class="popup-post-author">${escapeHtml(authorName)}</div>
+                ${timeText ? `<div class="popup-post-time">${escapeHtml(timeText)}</div>` : ''}
+              </div>
+            </div>
+          </div>
+          ${captionText ? `<div class="popup-post-caption">${escapeHtml(captionText)}</div>` : ''}
+        </div>
+      `;
+    }
+
     function openPhotosModal(postId) {
       if (!activeModalPostId && !activePhotoModalPostId && !activeEditPostId) {
         lockBackgroundScroll();
@@ -2002,8 +2096,9 @@
         ? `Foto (${imageFiles.length}) • ${post.nama}`
         : `Semua Foto (${imageFiles.length})`;
 
+      const metaHtml = buildPopupPostMetaHtml(post);
       const listEl = document.getElementById('modalPhotosList');
-      listEl.innerHTML = imageFiles.map((imgItem, idx) => {
+      listEl.innerHTML = metaHtml + imageFiles.map((imgItem, idx) => {
         const fullUrl = `https://lh3.googleusercontent.com/d/${imgItem.id}`;
         const dlUrl = `https://drive.google.com/uc?export=download&id=${imgItem.id}`;
         return `
@@ -2077,12 +2172,14 @@
 
     function renderModalComments(postId) {
       const listEl = document.getElementById('modalCommentsList');
+      const post = allPosts.find(p => p.post_id === postId);
+      const metaHtml = buildPopupPostMetaHtml(post);
       const comments = allCommentsMap[postId] || [];
 
       if (comments.length === 0) {
-        listEl.innerHTML = `<div class="chat-empty" style="text-align:center; padding:8px 0;">Belum ada komentar. Jadilah yang pertama berkomentar!</div>`;
+        listEl.innerHTML = `${metaHtml}<div class="chat-empty" style="text-align:center; padding:8px 0;">Belum ada komentar. Jadilah yang pertama berkomentar!</div>`;
       } else {
-        listEl.innerHTML = comments.map(c => buildBubbleHtml(c)).join('');
+        listEl.innerHTML = metaHtml + comments.map(c => buildBubbleHtml(c)).join('');
         listEl.scrollTop = listEl.scrollHeight;
       }
     }
