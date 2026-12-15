@@ -132,50 +132,86 @@
       opacity: 0.7;
     }
 
-    /* INLINE SEARCH MORPHING IN TOPBAR */
-    .inline-search-box {
+    /* COMPACT CENTERED SEARCH BAR ABOVE POSTS */
+    .feed-search-wrap {
       display: none;
-      align-items: center;
-      background: var(--bg);
-      border-radius: 20px;
-      padding: 0 10px;
-      height: 36px;
-      flex: 1;
-      max-width: 280px;
-      min-width: 0;
-      border: 1px solid var(--border);
+      width: 100%;
+      margin-bottom: 10px;
     }
 
-    .inline-search-box.open {
+    .feed-search-wrap.open {
+      display: flex;
+      justify-content: center;
+    }
+
+    .feed-search-pill {
+      display: flex;
+      align-items: center;
+      width: 100%;
+      max-width: 390px;
+      height: 34px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 17px;
+      padding: 0 8px 0 11px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+      gap: 6px;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .feed-search-pill:focus-within {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(24, 119, 242, 0.12);
+    }
+
+    .feed-search-icon {
+      font-size: 12.5px;
+      line-height: 1;
+      color: var(--muted);
+      flex-shrink: 0;
+      user-select: none;
+    }
+
+    .feed-search-pill input {
+      flex: 1;
+      width: 100%;
+      min-width: 0;
+      border: none !important;
+      background: transparent !important;
+      padding: 0 !important;
+      font-size: 13px !important;
+      line-height: 1.25;
+      color: var(--text);
+      outline: none;
+    }
+
+    .btn-clear-search {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      min-width: 20px;
+      min-height: 20px;
+      border: none;
+      border-radius: 50%;
+      background: #e4e6eb;
+      color: var(--text);
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1;
+      cursor: pointer;
+      flex-shrink: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .btn-clear-search.visible {
       display: flex;
     }
 
-    .inline-search-box span {
-      font-size: 14px;
-      margin-right: 6px;
-      flex-shrink: 0;
-    }
-
-    .inline-search-box input {
-      flex: 1;
-      border: none;
-      background: transparent;
-      font-size: 13.5px;
-      outline: none;
-      color: var(--text);
-      min-width: 0;
-      padding: 0;
-    }
-
-    .btn-close-search {
-      background: none;
-      border: none;
-      color: var(--muted);
-      font-size: 15px;
-      font-weight: 700;
-      cursor: pointer;
-      padding: 2px 4px;
-      flex-shrink: 0;
+    .btn-clear-search:active {
+      background: #d0d3d9;
+      transform: scale(0.92);
     }
 
     .container {
@@ -1148,12 +1184,7 @@
       <span class="topbar-sub" id="headerSubTitle">Beranda</span>
     </div>
     <div class="topbar-actions" id="homeTopActions">
-      <button class="btn-top" id="btnToggleSearch" onclick="openInlineSearch()" aria-label="Cari" title="Cari">🔍</button>
-      <div class="inline-search-box" id="inlineSearchBox">
-        <span>🔍</span>
-        <input type="text" id="searchInput" placeholder="Cari kiriman / nama..." oninput="handleSearchInput()">
-        <button class="btn-close-search" onclick="closeInlineSearch()" title="Tutup pencarian">✕</button>
-      </div>
+      <button class="btn-top" id="btnToggleSearch" onclick="toggleFeedSearch()" aria-label="Cari" title="Cari">🔍</button>
     </div>
   </div>
 
@@ -1162,6 +1193,13 @@
 
     <!-- MENU 1: HOME / BERANDA -->
     <div id="viewHome" class="view active">
+      <div class="feed-search-wrap" id="feedSearchWrap">
+        <div class="feed-search-pill">
+          <span class="feed-search-icon">🔍</span>
+          <input type="text" id="searchInput" placeholder="Cari kiriman atau nama..." oninput="handleSearchInput()">
+          <button type="button" class="btn-clear-search" id="btnClearSearch" onclick="clearSearchInput()" aria-label="Hapus kata kunci" title="Hapus kata kunci">✕</button>
+        </div>
+      </div>
       <div id="feedContainer">
         <div class="card-box" style="text-align:center; color:var(--muted);">Memuat beranda...</div>
       </div>
@@ -1579,42 +1617,52 @@
         document.getElementById('navUpload').classList.add('active');
         document.getElementById('headerSubTitle').textContent = 'Upload';
         homeActions.style.display = 'none';
-        closeInlineSearch();
       } else if (tab === 'profile') {
         document.getElementById('viewProfile').classList.add('active');
         document.getElementById('navProfile').classList.add('active');
         document.getElementById('headerSubTitle').textContent = 'Profil Anggota';
         homeActions.style.display = 'none';
-        closeInlineSearch();
         fillProfileForm();
       }
     }
 
-    function openInlineSearch() {
-      const btn = document.getElementById('btnToggleSearch');
-      const box = document.getElementById('inlineSearchBox');
+    function syncSearchClearBtn() {
       const inp = document.getElementById('searchInput');
-
-      btn.style.display = 'none';
-      box.classList.add('open');
-      inp.focus();
+      const clearBtn = document.getElementById('btnClearSearch');
+      if (!inp || !clearBtn) return;
+      clearBtn.classList.toggle('visible', inp.value.length > 0);
     }
 
-    function closeInlineSearch() {
-      const btn = document.getElementById('btnToggleSearch');
-      const box = document.getElementById('inlineSearchBox');
+    function toggleFeedSearch() {
+      const wrap = document.getElementById('feedSearchWrap');
       const inp = document.getElementById('searchInput');
+      const isOpen = wrap.classList.contains('open');
 
+      if (isOpen) {
+        if (inp.value.trim()) {
+          inp.focus();
+        } else {
+          wrap.classList.remove('open');
+        }
+      } else {
+        wrap.classList.add('open');
+        setTimeout(() => inp.focus(), 40);
+      }
+    }
+
+    function clearSearchInput() {
+      const inp = document.getElementById('searchInput');
       inp.value = '';
       searchQuery = '';
-      box.classList.remove('open');
-      btn.style.display = 'flex';
+      syncSearchClearBtn();
       renderFeed();
+      inp.focus();
     }
 
     function handleSearchInput() {
       const inp = document.getElementById('searchInput');
       searchQuery = inp.value.trim().toLowerCase();
+      syncSearchClearBtn();
       renderFeed();
     }
 
