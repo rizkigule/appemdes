@@ -883,26 +883,80 @@
     }
 
     .modal-header {
-      padding: 13px 16px;
+      padding: 11px 14px;
       border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
       background: var(--card);
       flex-shrink: 0;
       position: relative;
       z-index: 10;
     }
 
-    .modal-header h3 {
-      font-size: 15.5px;
-      font-weight: 700;
+    .modal-header-main {
+      display: flex;
+      align-items: center;
+      gap: 9px;
       min-width: 0;
       flex: 1;
+    }
+
+    .modal-header-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 700;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .modal-header-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .modal-header h3 {
+      font-size: 14.5px;
+      font-weight: 700;
+      line-height: 1.25;
+      color: var(--text);
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
+    }
+
+    .modal-header-time {
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.2;
+      margin-top: 1px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .modal-post-caption-bar {
+      padding: 8px 14px;
+      background: #f8f9fa;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+      line-height: 1.38;
+      color: var(--text);
+      white-space: pre-wrap;
+      word-break: break-word;
+      flex-shrink: 0;
+      display: none;
+    }
+
+    .modal-post-caption-bar.visible {
+      display: block;
     }
 
     .btn-close-modal {
@@ -948,77 +1002,6 @@
       border-top: 1px solid var(--border);
       background: var(--card);
       flex-shrink: 0;
-    }
-
-    /* POST META HEADER INSIDE POPUP */
-    .popup-post-meta-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 11px 13px;
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
-      flex-shrink: 0;
-    }
-
-    .popup-post-meta-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .popup-post-account {
-      display: flex;
-      align-items: center;
-      gap: 9px;
-      min-width: 0;
-    }
-
-    .popup-post-avatar {
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      background: var(--primary);
-      color: #fff;
-      font-weight: 700;
-      font-size: 14px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-
-    .popup-post-author-wrap {
-      min-width: 0;
-    }
-
-    .popup-post-author {
-      font-size: 14px;
-      font-weight: 700;
-      color: var(--text);
-      line-height: 1.25;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .popup-post-time {
-      font-size: 11.5px;
-      color: var(--muted);
-      line-height: 1.25;
-      margin-top: 1px;
-    }
-
-    .popup-post-caption {
-      font-size: 13.5px;
-      line-height: 1.42;
-      color: var(--text);
-      white-space: pre-wrap;
-      word-break: break-word;
-      padding-top: 6px;
-      border-top: 1px solid #f0f2f5;
     }
 
     /* FULL PHOTO GALLERY POPUP ITEMS */
@@ -1363,9 +1346,16 @@
   <div class="modal-overlay" id="commentsModal" onclick="if(event.target===this) closeCommentsModal(true)">
     <div class="modal-sheet">
       <div class="modal-header">
-        <h3 id="modalPostTitle">Semua Komentar</h3>
+        <div class="modal-header-main">
+          <div class="modal-header-avatar" id="modalPostAvatar">A</div>
+          <div class="modal-header-info">
+            <h3 id="modalPostTitle">Semua Komentar</h3>
+            <div class="modal-header-time" id="modalPostTime"></div>
+          </div>
+        </div>
         <button class="btn-close-modal" onclick="closeCommentsModal(true)">✕</button>
       </div>
+      <div class="modal-post-caption-bar" id="modalPostCaption"></div>
       <div class="modal-body" id="modalCommentsList">
         <!-- Daftar semua komentar akan dirender di sini -->
       </div>
@@ -1382,9 +1372,16 @@
   <div class="modal-overlay" id="photosModal" onclick="if(event.target===this) closePhotosModal(true)">
     <div class="modal-sheet full-height">
       <div class="modal-header">
-        <h3 id="modalPhotosTitle">Semua Foto</h3>
+        <div class="modal-header-main">
+          <div class="modal-header-avatar" id="modalPhotosAvatar">A</div>
+          <div class="modal-header-info">
+            <h3 id="modalPhotosTitle">Semua Foto</h3>
+            <div class="modal-header-time" id="modalPhotosTime"></div>
+          </div>
+        </div>
         <button class="btn-close-modal" onclick="closePhotosModal(true)">✕</button>
       </div>
+      <div class="modal-post-caption-bar" id="modalPhotosCaption"></div>
       <div class="modal-body" id="modalPhotosList">
         <!-- Daftar semua foto penuh berbaris ke bawah -->
       </div>
@@ -2055,27 +2052,27 @@
     // ==========================================
     // POPUP MODAL SEMUA FOTO PENUH
     // ==========================================
-    function buildPopupPostMetaHtml(post) {
-      if (!post) return '';
-      const authorName = post.nama || post.username || 'Anggota';
+    function syncPopupHeaderMeta(post, avatarId, titleId, timeId, captionId, fallbackTitle) {
+      const authorName = post ? (post.nama || post.username || 'Anggota') : fallbackTitle;
       const initial = authorName.charAt(0).toUpperCase();
-      const timeText = formatWaktu(post.timestamp);
-      const captionText = (post.caption || '').trim();
+      const timeText = post ? formatWaktu(post.timestamp) : '';
+      const captionText = post ? (post.caption || '').trim() : '';
 
-      return `
-        <div class="popup-post-meta-card">
-          <div class="popup-post-meta-top">
-            <div class="popup-post-account">
-              <div class="popup-post-avatar">${escapeHtml(initial)}</div>
-              <div class="popup-post-author-wrap">
-                <div class="popup-post-author">${escapeHtml(authorName)}</div>
-                ${timeText ? `<div class="popup-post-time">${escapeHtml(timeText)}</div>` : ''}
-              </div>
-            </div>
-          </div>
-          ${captionText ? `<div class="popup-post-caption">${escapeHtml(captionText)}</div>` : ''}
-        </div>
-      `;
+      const avatarEl = document.getElementById(avatarId);
+      const titleEl = document.getElementById(titleId);
+      const timeEl = document.getElementById(timeId);
+      const captionEl = document.getElementById(captionId);
+
+      if (avatarEl) avatarEl.textContent = initial;
+      if (titleEl) titleEl.textContent = authorName;
+      if (timeEl) {
+        timeEl.textContent = timeText;
+        timeEl.style.display = timeText ? 'block' : 'none';
+      }
+      if (captionEl) {
+        captionEl.textContent = captionText;
+        captionEl.classList.toggle('visible', captionText.length > 0);
+      }
     }
 
     function openPhotosModal(postId) {
@@ -2092,13 +2089,17 @@
       const post = allPosts.find(p => p.post_id === postId);
       const imageFiles = post ? getPostFiles(post).filter(f => f.isImage) : [];
 
-      document.getElementById('modalPhotosTitle').textContent = post
-        ? `Foto (${imageFiles.length}) • ${post.nama}`
-        : `Semua Foto (${imageFiles.length})`;
+      syncPopupHeaderMeta(
+        post,
+        'modalPhotosAvatar',
+        'modalPhotosTitle',
+        'modalPhotosTime',
+        'modalPhotosCaption',
+        'Anggota'
+      );
 
-      const metaHtml = buildPopupPostMetaHtml(post);
       const listEl = document.getElementById('modalPhotosList');
-      listEl.innerHTML = metaHtml + imageFiles.map((imgItem, idx) => {
+      listEl.innerHTML = imageFiles.map((imgItem, idx) => {
         const fullUrl = `https://lh3.googleusercontent.com/d/${imgItem.id}`;
         const dlUrl = `https://drive.google.com/uc?export=download&id=${imgItem.id}`;
         return `
@@ -2147,9 +2148,14 @@
       }
 
       const post = allPosts.find(p => p.post_id === postId);
-      document.getElementById('modalPostTitle').textContent = post
-        ? `Komentar • ${post.nama}`
-        : 'Semua Komentar';
+      syncPopupHeaderMeta(
+        post,
+        'modalPostAvatar',
+        'modalPostTitle',
+        'modalPostTime',
+        'modalPostCaption',
+        'Anggota'
+      );
 
       renderModalComments(postId);
       document.getElementById('commentsModal').classList.add('open');
@@ -2173,13 +2179,20 @@
     function renderModalComments(postId) {
       const listEl = document.getElementById('modalCommentsList');
       const post = allPosts.find(p => p.post_id === postId);
-      const metaHtml = buildPopupPostMetaHtml(post);
+      syncPopupHeaderMeta(
+        post,
+        'modalPostAvatar',
+        'modalPostTitle',
+        'modalPostTime',
+        'modalPostCaption',
+        'Anggota'
+      );
       const comments = allCommentsMap[postId] || [];
 
       if (comments.length === 0) {
-        listEl.innerHTML = `${metaHtml}<div class="chat-empty" style="text-align:center; padding:8px 0;">Belum ada komentar. Jadilah yang pertama berkomentar!</div>`;
+        listEl.innerHTML = `<div class="chat-empty" style="text-align:center; padding:8px 0;">Belum ada komentar. Jadilah yang pertama berkomentar!</div>`;
       } else {
-        listEl.innerHTML = metaHtml + comments.map(c => buildBubbleHtml(c)).join('');
+        listEl.innerHTML = comments.map(c => buildBubbleHtml(c)).join('');
         listEl.scrollTop = listEl.scrollHeight;
       }
     }
