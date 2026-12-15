@@ -1172,17 +1172,29 @@
 
         <div class="form-group">
           <label>Nama Lengkap</label>
-          <input type="text" id="editNama">
+          <input type="text" id="editNama" style="text-transform: capitalize;" oninput="applyProperCaseInput(this)">
         </div>
 
         <div class="form-group">
           <label>PIN Masuk</label>
-          <input type="tel" id="editPin" maxlength="6">
+          <div class="pin-input-wrap">
+            <input type="password" inputmode="numeric" pattern="[0-9]*" id="editPin" maxlength="6" autocomplete="new-password">
+            <button type="button" class="btn-toggle-pin" id="btnToggleEditPin" onclick="togglePinVisibility('editPin', 'editEyeShow', 'editEyeHide')" aria-label="Tampilkan atau sembunyikan PIN" title="Tampilkan / Sembunyikan PIN">
+              <svg id="editEyeShow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                <circle cx="12" cy="12" r="3"></circle>
+              </svg>
+              <svg id="editEyeHide" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                <line x1="1" y1="1" x2="23" y2="23"></line>
+              </svg>
+            </button>
+          </div>
         </div>
 
         <div class="form-group">
           <label>Bio / Status Singkat</label>
-          <input type="text" id="editBio" placeholder="Tulis bio singkat...">
+          <input type="text" id="editBio" placeholder="Tulis bio singkat..." style="text-transform: capitalize;" oninput="applyProperCaseInput(this)">
         </div>
 
         <button class="btn" id="btnSaveProfile" onclick="saveProfile()">Simpan Perubahan Profil</button>
@@ -1358,10 +1370,11 @@
       t._timer = setTimeout(() => { t.style.display = 'none'; }, 2800);
     }
 
-    function toggleLoginPinVisibility() {
-      const inp = document.getElementById('loginPin');
-      const eyeShow = document.getElementById('eyeIconShow');
-      const eyeHide = document.getElementById('eyeIconHide');
+    function togglePinVisibility(inputId, showIconId, hideIconId) {
+      const inp = document.getElementById(inputId);
+      const eyeShow = document.getElementById(showIconId);
+      const eyeHide = document.getElementById(hideIconId);
+      if (!inp || !eyeShow || !eyeHide) return;
       if (inp.type === 'password') {
         inp.type = 'text';
         eyeShow.style.display = 'none';
@@ -1370,6 +1383,29 @@
         inp.type = 'password';
         eyeShow.style.display = 'block';
         eyeHide.style.display = 'none';
+      }
+    }
+
+    function toggleLoginPinVisibility() {
+      togglePinVisibility('loginPin', 'eyeIconShow', 'eyeIconHide');
+    }
+
+    function toProperCase(str) {
+      return String(str || '').replace(/\S+/g, function(word) {
+        return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase();
+      });
+    }
+
+    function applyProperCaseInput(el) {
+      if (!el) return;
+      const start = el.selectionStart;
+      const end = el.selectionEnd;
+      const formatted = toProperCase(el.value);
+      if (el.value !== formatted) {
+        el.value = formatted;
+        if (typeof start === 'number' && typeof end === 'number') {
+          el.setSelectionRange(start, end);
+        }
       }
     }
 
@@ -2414,21 +2450,27 @@
     // ==========================================
     function fillProfileForm() {
       if (!currentUser) return;
-      const displayNama = currentUser.nama || currentUser.username;
+      const displayNama = toProperCase(currentUser.nama || currentUser.username);
       document.getElementById('profAvatar').textContent = displayNama.charAt(0).toUpperCase();
       document.getElementById('profDisplayNama').textContent = displayNama;
       document.getElementById('profDisplayUsername').textContent = "Username: " + currentUser.username;
       document.getElementById('editUsername').value = currentUser.username;
-      document.getElementById('editNama').value = currentUser.nama || "";
-      document.getElementById('editPin').value = currentUser.pin;
-      document.getElementById('editBio').value = currentUser.bio || "";
+      document.getElementById('editNama').value = toProperCase(currentUser.nama || "");
+      const editPinEl = document.getElementById('editPin');
+      editPinEl.value = currentUser.pin;
+      editPinEl.type = 'password';
+      document.getElementById('editEyeShow').style.display = 'block';
+      document.getElementById('editEyeHide').style.display = 'none';
+      document.getElementById('editBio').value = toProperCase(currentUser.bio || "");
     }
 
     async function saveProfile() {
       const newUsername = document.getElementById('editUsername').value.trim();
-      const nama = document.getElementById('editNama').value.trim();
+      const nama = toProperCase(document.getElementById('editNama').value.trim());
       const pin = document.getElementById('editPin').value.trim();
-      const bio = document.getElementById('editBio').value.trim();
+      const bio = toProperCase(document.getElementById('editBio').value.trim());
+      document.getElementById('editNama').value = nama;
+      document.getElementById('editBio').value = bio;
 
       if (!newUsername || !nama || !pin) {
         showToast("Username, Nama Lengkap, dan PIN tidak boleh kosong!");
