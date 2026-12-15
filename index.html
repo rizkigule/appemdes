@@ -347,13 +347,32 @@
       color: var(--muted);
     }
 
+    .post-owner-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .btn-edit-post,
     .btn-del-post {
       background: none;
       border: none;
       color: var(--muted);
       font-size: 12px;
+      font-weight: 600;
       cursor: pointer;
-      padding: 4px 8px;
+      padding: 4px 7px;
+      border-radius: 6px;
+    }
+
+    .btn-edit-post {
+      color: var(--primary);
+    }
+
+    .btn-edit-post:active,
+    .btn-del-post:active {
+      background: var(--bg);
     }
 
     .post-caption {
@@ -684,7 +703,7 @@
       flex-shrink: 0;
     }
 
-    /* POPUP MODAL (BERLAKU UNTUK KOMENTAR & GALERI FOTO PENUH) */
+    /* POPUP MODAL (BERLAKU UNTUK KOMENTAR, GALERI FOTO, & EDIT KIRIMAN) */
     .modal-overlay {
       position: fixed;
       inset: 0;
@@ -763,6 +782,7 @@
       gap: 8px;
       background: #fafafa;
       overscroll-behavior: contain;
+      flex: 1;
     }
 
     .modal-footer {
@@ -1127,6 +1147,41 @@
     </div>
   </div>
 
+  <!-- POPUP MODAL EDIT KIRIMAN (KETERANGAN, HAPUS LAMPIRAN LAMA, TAMBAH LAMPIRAN BARU) -->
+  <div class="modal-overlay" id="editPostModal" onclick="if(event.target===this) closeEditPostModal(true)">
+    <div class="modal-sheet full-height">
+      <div class="modal-header">
+        <h3>Edit Kiriman</h3>
+        <button class="btn-close-modal" onclick="closeEditPostModal(true)">✕</button>
+      </div>
+      <div class="modal-body" style="background:#fff; gap:14px;">
+        <div class="form-group" style="margin-bottom:0;">
+          <label>Keterangan Kiriman</label>
+          <textarea id="editPostCaption" rows="3" placeholder="Tulis keterangan kiriman..."></textarea>
+        </div>
+
+        <div id="editExistingFilesSection" style="display:none;">
+          <label style="display:block; font-size:13px; font-weight:600; margin-bottom:6px; color:var(--text);">File & Foto Saat Ini</label>
+          <div class="selected-files-list has-items" id="editExistingFilesList" style="margin-bottom:0;"></div>
+        </div>
+
+        <div>
+          <label style="display:block; font-size:13px; font-weight:600; margin-bottom:6px; color:var(--text);">Tambah File atau Foto Baru</label>
+          <input type="file" id="editFileInput" multiple style="display:none" onchange="handleEditFileSelect(event)">
+          <div class="upload-box" style="padding:14px 12px; margin-bottom:8px;" onclick="document.getElementById('editFileInput').click()">
+            <div style="font-size:24px;">➕</div>
+            <strong style="font-size:13.5px;">Pilih Foto atau Dokumen Tambahan</strong>
+            <p style="font-size:12px;">Bisa memilih lebih dari 1 file sekaligus</p>
+          </div>
+          <div class="selected-files-list" id="editNewFilesList" style="margin-bottom:0;"></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" id="btnSaveEditPost" onclick="submitEditPost()">Simpan Perubahan</button>
+      </div>
+    </div>
+  </div>
+
   <!-- BOTTOM NAVIGATION -->
   <nav class="bottom-nav">
     <button class="nav-item active" id="navHome" onclick="switchTab('home')">
@@ -1160,6 +1215,9 @@
 
     let activeModalPostId = null;
     let activePhotoModalPostId = null;
+    let activeEditPostId = null;
+    let editExistingFilesQueue = []; // { id, name, mimeType, isImage }
+    let editNewFilesQueue = [];      // { name, size, mimeType, isImage, base64 }
     let savedScrollY = 0;
     let modalHistoryPushed = false;
 
@@ -1208,7 +1266,7 @@
       }
     }
 
-    // Tangkap tombol kembali (browser / Android back) saat pop up komentar atau foto terbuka
+    // Tangkap tombol kembali (browser / Android back) saat pop up terbuka
     window.addEventListener('popstate', function() {
       if (activeModalPostId) {
         modalHistoryPushed = false;
@@ -1218,16 +1276,22 @@
         modalHistoryPushed = false;
         closePhotosModal(false);
       }
+      if (activeEditPostId) {
+        modalHistoryPushed = false;
+        closeEditPostModal(false);
+      }
     });
 
     // Cegah scroll halaman utama saat menyentuh backdrop overlay
     document.addEventListener('touchmove', function(e) {
-      if (!activeModalPostId && !activePhotoModalPostId) return;
+      if (!activeModalPostId && !activePhotoModalPostId && !activeEditPostId) return;
       const commentBody = document.getElementById('modalCommentsList');
       const photoBody = document.getElementById('modalPhotosList');
+      const editBody = document.querySelector('#editPostModal .modal-body');
       const inComment = activeModalPostId && commentBody && commentBody.contains(e.target);
       const inPhoto = activePhotoModalPostId && photoBody && photoBody.contains(e.target);
-      if (!inComment && !inPhoto) {
+      const inEdit = activeEditPostId && editBody && editBody.contains(e.target);
+      if (!inComment && !inPhoto && !inEdit) {
         e.preventDefault();
       }
     }, { passive: false });
@@ -1301,7 +1365,7 @@
         if (document.hidden) return;
         const isHome = document.getElementById('viewHome').classList.contains('active');
         const activeTag = document.activeElement ? document.activeElement.tagName : '';
-        if (isHome && activeTag !== 'INPUT' && activeTag !== 'TEXTAREA') {
+        if (isHome && activeTag !== 'INPUT' && activeTag !== 'TEXTAREA' && !activeEditPostId) {
           loadFeed(false);
         }
       }, 8000);
@@ -1604,7 +1668,12 @@
                   <div class="time">${formatWaktu(post.timestamp)}</div>
                 </div>
               </div>
-              ${isOwner ? `<button class="btn-del-post" onclick="removePost('${post.post_id}')">🗑️ Hapus</button>` : ''}
+              ${isOwner ? `
+                <div class="post-owner-actions">
+                  <button class="btn-edit-post" onclick="openEditPostModal('${post.post_id}')">✏️ Edit</button>
+                  <button class="btn-del-post" onclick="removePost('${post.post_id}')">🗑️ Hapus</button>
+                </div>
+              ` : ''}
             </div>
 
             ${post.caption ? `<div class="post-caption">${escapeHtml(post.caption)}</div>` : ''}
@@ -1641,7 +1710,7 @@
     }
 
     // ==========================================
-    // LOCK SCROLL HELPER (DIPAKAI POPUP KOMENTAR & POPUP FOTO)
+    // LOCK SCROLL HELPER
     // ==========================================
     function lockBackgroundScroll() {
       if (document.body.classList.contains('modal-open')) return;
@@ -1666,10 +1735,10 @@
     }
 
     // ==========================================
-    // POPUP MODAL SEMUA FOTO PENUH (BERBARIS KE BAWAH)
+    // POPUP MODAL SEMUA FOTO PENUH
     // ==========================================
     function openPhotosModal(postId) {
-      if (!activeModalPostId && !activePhotoModalPostId) {
+      if (!activeModalPostId && !activePhotoModalPostId && !activeEditPostId) {
         lockBackgroundScroll();
       }
       activePhotoModalPostId = postId;
@@ -1711,7 +1780,7 @@
       if (!activePhotoModalPostId) return;
       activePhotoModalPostId = null;
       document.getElementById('photosModal').classList.remove('open');
-      if (!activeModalPostId) {
+      if (!activeModalPostId && !activeEditPostId) {
         unlockBackgroundScroll();
       }
 
@@ -1725,7 +1794,7 @@
     // POPUP MODAL SEMUA KOMENTAR
     // ==========================================
     function openCommentsModal(postId) {
-      if (!activeModalPostId && !activePhotoModalPostId) {
+      if (!activeModalPostId && !activePhotoModalPostId && !activeEditPostId) {
         lockBackgroundScroll();
       }
       activeModalPostId = postId;
@@ -1749,7 +1818,7 @@
       activeModalPostId = null;
       document.getElementById('commentsModal').classList.remove('open');
       document.getElementById('modalCommentInput').value = '';
-      if (!activePhotoModalPostId) {
+      if (!activePhotoModalPostId && !activeEditPostId) {
         unlockBackgroundScroll();
       }
 
@@ -1859,6 +1928,178 @@
           renderModalComments(postId);
         }
         showToast("Koneksi gagal");
+      }
+    }
+
+    // ==========================================
+    // POPUP MODAL EDIT KIRIMAN (KETERANGAN, HAPUS LAMPIRAN, TAMBAH LAMPIRAN)
+    // ==========================================
+    function openEditPostModal(postId) {
+      const post = allPosts.find(p => p.post_id === postId);
+      if (!post) return;
+
+      if (!activeModalPostId && !activePhotoModalPostId && !activeEditPostId) {
+        lockBackgroundScroll();
+      }
+      activeEditPostId = postId;
+
+      if (!modalHistoryPushed) {
+        history.pushState({ modal: 'editPost', postId: postId }, '');
+        modalHistoryPushed = true;
+      }
+
+      document.getElementById('editPostCaption').value = post.caption || '';
+      editExistingFilesQueue = getPostFiles(post).map(f => ({ ...f }));
+      editNewFilesQueue = [];
+      document.getElementById('editFileInput').value = '';
+
+      renderEditFilesLists();
+      document.getElementById('editPostModal').classList.add('open');
+    }
+
+    function closeEditPostModal(fromUiButton = false) {
+      if (!activeEditPostId) return;
+      activeEditPostId = null;
+      editExistingFilesQueue = [];
+      editNewFilesQueue = [];
+      document.getElementById('editPostModal').classList.remove('open');
+      if (!activeModalPostId && !activePhotoModalPostId) {
+        unlockBackgroundScroll();
+      }
+
+      if (fromUiButton && modalHistoryPushed) {
+        modalHistoryPushed = false;
+        history.back();
+      }
+    }
+
+    function removeExistingEditFile(index) {
+      editExistingFilesQueue.splice(index, 1);
+      renderEditFilesLists();
+    }
+
+    function removeNewEditFile(index) {
+      editNewFilesQueue.splice(index, 1);
+      renderEditFilesLists();
+    }
+
+    async function handleEditFileSelect(event) {
+      const files = Array.from(event.target.files || []);
+      if (files.length === 0) return;
+
+      for (const file of files) {
+        if (file.size > 15 * 1024 * 1024) {
+          showToast(`File "${file.name}" melebihi batas 15 MB`);
+          continue;
+        }
+        try {
+          const processed = await processSingleFile(file);
+          editNewFilesQueue.push(processed);
+        } catch (err) {
+          showToast(`Gagal membaca file "${file.name}"`);
+        }
+      }
+
+      event.target.value = "";
+      renderEditFilesLists();
+    }
+
+    function renderEditFilesLists() {
+      const existingSection = document.getElementById('editExistingFilesSection');
+      const existingList = document.getElementById('editExistingFilesList');
+
+      if (editExistingFilesQueue.length === 0) {
+        existingSection.style.display = 'none';
+        existingList.innerHTML = '';
+      } else {
+        existingSection.style.display = 'block';
+        existingList.innerHTML = editExistingFilesQueue.map((item, idx) => {
+          const thumbUrl = `https://lh3.googleusercontent.com/d/${item.id}`;
+          const previewBadge = item.isImage
+            ? `<img class="selected-file-thumb" src="${thumbUrl}" alt="Foto">`
+            : `<div class="selected-file-icon">${escapeHtml(getFileExtensionLabel(item.name, item.mimeType))}</div>`;
+
+          return `
+            <div class="selected-file-row">
+              <div class="selected-file-info">
+                ${previewBadge}
+                <div class="selected-file-meta">
+                  <div class="selected-file-name">${escapeHtml(item.name)}</div>
+                  <div class="selected-file-size">${item.isImage ? 'Foto tersimpan' : 'Dokumen tersimpan'}</div>
+                </div>
+              </div>
+              <button type="button" class="btn-remove-file" onclick="removeExistingEditFile(${idx})" title="Hapus lampiran ini">✕</button>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const newList = document.getElementById('editNewFilesList');
+      if (editNewFilesQueue.length === 0) {
+        newList.classList.remove('has-items');
+        newList.innerHTML = '';
+      } else {
+        newList.classList.add('has-items');
+        newList.innerHTML = editNewFilesQueue.map((item, idx) => {
+          const previewBadge = item.isImage
+            ? `<img class="selected-file-thumb" src="${item.base64}" alt="Preview">`
+            : `<div class="selected-file-icon">${escapeHtml(getFileExtensionLabel(item.name, item.mimeType))}</div>`;
+
+          return `
+            <div class="selected-file-row">
+              <div class="selected-file-info">
+                ${previewBadge}
+                <div class="selected-file-meta">
+                  <div class="selected-file-name">${escapeHtml(item.name)}</div>
+                  <div class="selected-file-size">${formatBytes(item.size)} (Baru)</div>
+                </div>
+              </div>
+              <button type="button" class="btn-remove-file" onclick="removeNewEditFile(${idx})" title="Batal tambahkan">✕</button>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    async function submitEditPost() {
+      if (!activeEditPostId) return;
+      const caption = document.getElementById('editPostCaption').value.trim();
+
+      if (editExistingFilesQueue.length === 0 && editNewFilesQueue.length === 0 && !caption) {
+        showToast("Kiriman tidak boleh kosong (minimal ada keterangan atau 1 file/foto).");
+        return;
+      }
+
+      const btn = document.getElementById('btnSaveEditPost');
+      btn.disabled = true;
+      btn.textContent = "Menyimpan perubahan...";
+
+      try {
+        const res = await callBackend('editPost', {
+          postId: activeEditPostId,
+          username: currentUser.username,
+          caption: caption,
+          keepFileIds: editExistingFilesQueue.map(f => f.id),
+          newFiles: editNewFilesQueue.map(f => ({
+            name: f.name,
+            mimeType: f.mimeType,
+            isImage: f.isImage,
+            base64: f.base64
+          }))
+        });
+
+        if (res.status === 'ok') {
+          showToast("Kiriman berhasil diperbarui!");
+          closeEditPostModal(true);
+          loadFeed(true);
+        } else {
+          showToast(res.message || "Gagal menyimpan perubahan");
+        }
+      } catch (e) {
+        showToast("Gagal menyimpan perubahan");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Simpan Perubahan";
       }
     }
 
