@@ -32,6 +32,11 @@
       padding-top: 56px;
     }
 
+    body.modal-open {
+      overflow: hidden;
+      touch-action: none;
+    }
+
     /* TOP BAR */
     .topbar {
       position: fixed;
@@ -404,6 +409,7 @@
       align-self: flex-start;
       font-size: 13.5px;
       line-height: 1.35;
+      word-break: break-word;
     }
 
     .chat-bubble.me {
@@ -450,7 +456,7 @@
       flex-shrink: 0;
     }
 
-    /* POPUP MODAL SEMUA KOMENTAR */
+    /* POPUP MODAL SEMUA KOMENTAR (FIT CONTENT, TANPA RUANG KOSONG BAWAH) */
     .modal-overlay {
       position: fixed;
       inset: 0;
@@ -459,6 +465,7 @@
       display: none;
       align-items: flex-end;
       justify-content: center;
+      overscroll-behavior: contain;
     }
 
     .modal-overlay.open {
@@ -469,15 +476,15 @@
       background: var(--card);
       width: 100%;
       max-width: 540px;
-      height: 82vh;
-      max-height: 680px;
+      height: auto;
+      max-height: 82vh;
       border-top-left-radius: 18px;
       border-top-right-radius: 18px;
       display: flex;
       flex-direction: column;
       overflow: hidden;
       box-shadow: 0 -4px 20px rgba(0,0,0,0.18);
-      animation: slideUp 0.2s ease-out;
+      animation: slideUp 0.18s ease-out;
     }
 
     @keyframes slideUp {
@@ -486,16 +493,17 @@
     }
 
     .modal-header {
-      padding: 14px 16px;
+      padding: 13px 16px;
       border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: space-between;
       background: var(--card);
+      flex-shrink: 0;
     }
 
     .modal-header h3 {
-      font-size: 16px;
+      font-size: 15.5px;
       font-weight: 700;
     }
 
@@ -515,19 +523,20 @@
     }
 
     .modal-body {
-      flex: 1;
       overflow-y: auto;
-      padding: 14px;
+      padding: 12px 14px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 8px;
       background: #fafafa;
+      overscroll-behavior: contain;
     }
 
     .modal-footer {
       padding: 10px 14px;
       border-top: 1px solid var(--border);
       background: var(--card);
+      flex-shrink: 0;
     }
 
     /* UPLOAD VIEW */
@@ -717,11 +726,11 @@
   </div>
 
   <!-- POPUP MODAL SEMUA KOMENTAR -->
-  <div class="modal-overlay" id="commentsModal" onclick="if(event.target===this) closeCommentsModal()">
+  <div class="modal-overlay" id="commentsModal" onclick="if(event.target===this) closeCommentsModal(true)">
     <div class="modal-sheet">
       <div class="modal-header">
         <h3 id="modalPostTitle">Semua Komentar</h3>
-        <button class="btn-close-modal" onclick="closeCommentsModal()">✕</button>
+        <button class="btn-close-modal" onclick="closeCommentsModal(true)">✕</button>
       </div>
       <div class="modal-body" id="modalCommentsList">
         <!-- Daftar semua komentar akan dirender di sini -->
@@ -767,6 +776,8 @@
     let allCommentsMap = {};
     let searchQuery = "";
     let activeModalPostId = null;
+    let savedScrollY = 0;
+    let modalHistoryPushed = false;
 
     // Fetch API khusus untuk GitHub Pages -> Google Apps Script
     async function callBackend(action, payload = {}) {
@@ -797,6 +808,23 @@
       clearTimeout(t._timer);
       t._timer = setTimeout(() => { t.style.display = 'none'; }, 2800);
     }
+
+    // Tangkap tombol kembali (browser / Android back) saat pop up komentar terbuka
+    window.addEventListener('popstate', function() {
+      if (activeModalPostId) {
+        modalHistoryPushed = false;
+        closeCommentsModal(false);
+      }
+    });
+
+    // Cegah scroll halaman utama saat menyentuh backdrop overlay
+    document.addEventListener('touchmove', function(e) {
+      if (!activeModalPostId) return;
+      const modalBody = document.getElementById('modalCommentsList');
+      if (!modalBody || !modalBody.contains(e.target)) {
+        e.preventDefault();
+      }
+    }, { passive: false });
 
     // ==========================================
     // INIT & AUTENTIKASI
@@ -1089,10 +1117,39 @@
     }
 
     // ==========================================
-    // POPUP MODAL SEMUA KOMENTAR
+    // POPUP MODAL SEMUA KOMENTAR (LOCK SCROLL + FIT HEIGHT + BACK HANDLER)
     // ==========================================
+    function lockBackgroundScroll() {
+      savedScrollY = window.scrollY || window.pageYOffset || 0;
+      document.body.classList.add('modal-open');
+      document.body.style.position = 'fixed';
+      document.body.style.top = `-${savedScrollY}px`;
+      document.body.style.left = '0';
+      document.body.style.right = '0';
+      document.body.style.width = '100%';
+    }
+
+    function unlockBackgroundScroll() {
+      document.body.classList.remove('modal-open');
+      document.body.style.position = '';
+      document.body.style.top = '';
+      document.body.style.left = '';
+      document.body.style.right = '';
+      document.body.style.width = '';
+      window.scrollTo(0, savedScrollY);
+    }
+
     function openCommentsModal(postId) {
+      if (!activeModalPostId) {
+        lockBackgroundScroll();
+      }
       activeModalPostId = postId;
+
+      if (!modalHistoryPushed) {
+        history.pushState({ modal: 'comments', postId: postId }, '');
+        modalHistoryPushed = true;
+      }
+
       const post = allPosts.find(p => p.post_id === postId);
       document.getElementById('modalPostTitle').textContent = post
         ? `Komentar • ${post.nama}`
@@ -1102,10 +1159,17 @@
       document.getElementById('commentsModal').classList.add('open');
     }
 
-    function closeCommentsModal() {
+    function closeCommentsModal(fromUiButton = false) {
+      if (!activeModalPostId) return;
       activeModalPostId = null;
       document.getElementById('commentsModal').classList.remove('open');
       document.getElementById('modalCommentInput').value = '';
+      unlockBackgroundScroll();
+
+      if (fromUiButton && modalHistoryPushed) {
+        modalHistoryPushed = false;
+        history.back();
+      }
     }
 
     function renderModalComments(postId) {
@@ -1113,7 +1177,7 @@
       const comments = allCommentsMap[postId] || [];
 
       if (comments.length === 0) {
-        listEl.innerHTML = `<div class="chat-empty" style="text-align:center; margin-top:20px;">Belum ada komentar. Jadilah yang pertama berkomentar!</div>`;
+        listEl.innerHTML = `<div class="chat-empty" style="text-align:center; padding:8px 0;">Belum ada komentar. Jadilah yang pertama berkomentar!</div>`;
       } else {
         listEl.innerHTML = comments.map(c => buildBubbleHtml(c)).join('');
         listEl.scrollTop = listEl.scrollHeight;
