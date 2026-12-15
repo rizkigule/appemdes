@@ -740,7 +740,8 @@
       width: 100%;
       max-width: 540px;
       height: auto;
-      max-height: 82vh;
+      max-height: 82dvh;
+      min-height: 0;
       border-top-left-radius: 18px;
       border-top-right-radius: 18px;
       display: flex;
@@ -751,8 +752,8 @@
     }
 
     .modal-sheet.full-height {
-      height: 92vh;
-      max-height: 92vh;
+      height: 90dvh;
+      max-height: 90dvh;
     }
 
     /* POPUP KONFIRMASI KHUSUS (HAPUS POSTINGAN / KOMENTAR) */
@@ -843,32 +844,51 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 12px;
       background: var(--card);
       flex-shrink: 0;
+      position: relative;
+      z-index: 10;
     }
 
     .modal-header h3 {
       font-size: 15.5px;
       font-weight: 700;
+      min-width: 0;
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
     .btn-close-modal {
-      background: var(--bg);
+      background: #e4e6eb;
       border: none;
-      width: 32px;
-      height: 32px;
+      width: 34px;
+      height: 34px;
+      min-width: 34px;
+      min-height: 34px;
       border-radius: 50%;
-      font-size: 18px;
+      font-size: 17px;
+      line-height: 1;
       font-weight: 700;
       color: var(--text);
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
+      flex-shrink: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .btn-close-modal:active {
+      background: #d8dadf;
+      transform: scale(0.95);
     }
 
     .modal-body {
       overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
       padding: 12px 14px;
       display: flex;
       flex-direction: column;
@@ -876,6 +896,7 @@
       background: #fafafa;
       overscroll-behavior: contain;
       flex: 1;
+      min-height: 0;
     }
 
     .modal-footer {
