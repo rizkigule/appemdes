@@ -144,16 +144,25 @@
       justify-content: center;
     }
 
+    .feed-search-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      max-width: 410px;
+      gap: 7px;
+    }
+
     .feed-search-pill {
       display: flex;
       align-items: center;
-      width: 100%;
-      max-width: 390px;
+      flex: 1;
+      min-width: 0;
       height: 34px;
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 17px;
-      padding: 0 8px 0 11px;
+      padding: 0 11px;
       box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
       gap: 6px;
       transition: border-color 0.15s, box-shadow 0.15s;
@@ -185,33 +194,32 @@
       outline: none;
     }
 
-    .btn-clear-search {
-      display: none;
+    .btn-close-search-outside {
+      display: flex;
       align-items: center;
       justify-content: center;
-      width: 20px;
-      height: 20px;
-      min-width: 20px;
-      min-height: 20px;
-      border: none;
+      width: 28px;
+      height: 28px;
+      min-width: 28px;
+      min-height: 28px;
+      border: 1px solid var(--border);
       border-radius: 50%;
-      background: #e4e6eb;
-      color: var(--text);
-      font-size: 11px;
+      background: var(--card);
+      color: var(--muted);
+      font-size: 12px;
       font-weight: 700;
       line-height: 1;
       cursor: pointer;
       flex-shrink: 0;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
       -webkit-tap-highlight-color: transparent;
+      transition: background 0.15s, color 0.15s, transform 0.12s;
     }
 
-    .btn-clear-search.visible {
-      display: flex;
-    }
-
-    .btn-clear-search:active {
-      background: #d0d3d9;
-      transform: scale(0.92);
+    .btn-close-search-outside:active {
+      background: #e4e6eb;
+      color: var(--text);
+      transform: scale(0.94);
     }
 
     .container {
@@ -1194,10 +1202,12 @@
     <!-- MENU 1: HOME / BERANDA -->
     <div id="viewHome" class="view active">
       <div class="feed-search-wrap" id="feedSearchWrap">
-        <div class="feed-search-pill">
-          <span class="feed-search-icon">🔍</span>
-          <input type="text" id="searchInput" placeholder="Cari kiriman atau nama..." oninput="handleSearchInput()">
-          <button type="button" class="btn-clear-search" id="btnClearSearch" onclick="clearSearchInput()" aria-label="Hapus kata kunci" title="Hapus kata kunci">✕</button>
+        <div class="feed-search-row">
+          <div class="feed-search-pill">
+            <span class="feed-search-icon">🔍</span>
+            <input type="text" id="searchInput" placeholder="Cari kiriman atau nama..." oninput="handleSearchInput()">
+          </div>
+          <button type="button" class="btn-close-search-outside" id="btnCloseSearchOutside" onclick="closeFeedSearch()" aria-label="Tutup kolom pencarian" title="Tutup pencarian">✕</button>
         </div>
       </div>
       <div id="feedContainer">
@@ -1626,13 +1636,6 @@
       }
     }
 
-    function syncSearchClearBtn() {
-      const inp = document.getElementById('searchInput');
-      const clearBtn = document.getElementById('btnClearSearch');
-      if (!inp || !clearBtn) return;
-      clearBtn.classList.toggle('visible', inp.value.length > 0);
-    }
-
     function toggleFeedSearch() {
       const wrap = document.getElementById('feedSearchWrap');
       const inp = document.getElementById('searchInput');
@@ -1642,7 +1645,7 @@
         if (inp.value.trim()) {
           inp.focus();
         } else {
-          wrap.classList.remove('open');
+          closeFeedSearch();
         }
       } else {
         wrap.classList.add('open');
@@ -1650,19 +1653,18 @@
       }
     }
 
-    function clearSearchInput() {
+    function closeFeedSearch() {
+      const wrap = document.getElementById('feedSearchWrap');
       const inp = document.getElementById('searchInput');
       inp.value = '';
       searchQuery = '';
-      syncSearchClearBtn();
+      wrap.classList.remove('open');
       renderFeed();
-      inp.focus();
     }
 
     function handleSearchInput() {
       const inp = document.getElementById('searchInput');
       searchQuery = inp.value.trim().toLowerCase();
-      syncSearchClearBtn();
       renderFeed();
     }
 
