@@ -3,7 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Galeri & Chat Anggota</title>
+  <title>Pemdes Damarraja</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800;900&display=swap" rel="stylesheet">
   <style>
     :root {
       --primary: #1877f2;
@@ -55,13 +58,32 @@
       gap: 10px;
     }
 
-    .topbar h1 {
-      font-size: 19px;
-      font-weight: 800;
-      color: var(--primary);
-      letter-spacing: -0.3px;
-      white-space: nowrap;
+    .topbar-brand {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-width: 0;
       flex-shrink: 0;
+    }
+
+    .topbar h1 {
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 17.5px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+      background: linear-gradient(135deg, #1877f2 0%, #0d47a1 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      white-space: nowrap;
+      line-height: 1.15;
+    }
+
+    .topbar-sub {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      line-height: 1.1;
+      margin-top: 1px;
     }
 
     .topbar-actions {
@@ -176,7 +198,12 @@
     }
 
     .login-card h2 {
-      color: var(--primary);
+      font-family: 'Cinzel', Georgia, serif;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      background: linear-gradient(135deg, #1877f2 0%, #0d47a1 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
       margin-bottom: 6px;
       font-size: 22px;
     }
@@ -676,7 +703,7 @@
   <!-- LOGIN ANGGOTA -->
   <div id="loginScreen">
     <div class="login-card">
-      <h2>Galeri & Chat</h2>
+      <h2>Pemdes Damarraja</h2>
       <p>Masukkan Username dan PIN akun yang sudah terdaftar.</p>
       <div class="form-group">
         <label>Username</label>
@@ -704,7 +731,10 @@
 
   <!-- TOP BAR -->
   <div class="topbar">
-    <h1 id="headerTitle">Beranda</h1>
+    <div class="topbar-brand">
+      <h1>Pemdes Damarraja</h1>
+      <span class="topbar-sub" id="headerSubTitle">Beranda</span>
+    </div>
     <div class="topbar-actions" id="homeTopActions">
       <button class="btn-top" id="btnToggleSearch" onclick="openInlineSearch()" aria-label="Cari" title="Cari">🔍</button>
       <div class="inline-search-box" id="inlineSearchBox">
@@ -990,18 +1020,18 @@
       if (tab === 'home') {
         document.getElementById('viewHome').classList.add('active');
         document.getElementById('navHome').classList.add('active');
-        document.getElementById('headerTitle').textContent = 'Beranda';
+        document.getElementById('headerSubTitle').textContent = 'Beranda';
         homeActions.style.display = 'flex';
       } else if (tab === 'upload') {
         document.getElementById('viewUpload').classList.add('active');
         document.getElementById('navUpload').classList.add('active');
-        document.getElementById('headerTitle').textContent = 'Tambah Foto';
+        document.getElementById('headerSubTitle').textContent = 'Tambah Foto';
         homeActions.style.display = 'none';
         closeInlineSearch();
       } else if (tab === 'profile') {
         document.getElementById('viewProfile').classList.add('active');
         document.getElementById('navProfile').classList.add('active');
-        document.getElementById('headerTitle').textContent = 'Profil Anggota';
+        document.getElementById('headerSubTitle').textContent = 'Profil Anggota';
         homeActions.style.display = 'none';
         closeInlineSearch();
         fillProfileForm();
