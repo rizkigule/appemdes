@@ -643,14 +643,14 @@
 </head>
 <body>
 
-  <!-- LOGIN / DAFTAR ANGGOTA -->
+  <!-- LOGIN ANGGOTA -->
   <div id="loginScreen">
     <div class="login-card">
       <h2>Galeri & Chat</h2>
-      <p>Masukkan Nama dan PIN akun yang sudah terdaftar.</p>
+      <p>Masukkan Username dan PIN akun yang sudah terdaftar.</p>
       <div class="form-group">
-        <label>Nama Anggota</label>
-        <input type="text" id="loginNama" placeholder="Contoh: Rizki">
+        <label>Username</label>
+        <input type="text" id="loginUsername" placeholder="Contoh: rizkigule">
       </div>
       <div class="form-group">
         <label>PIN (Angka)</label>
@@ -713,18 +713,23 @@
         <div style="display:flex; align-items:center; gap:12px; margin-bottom:18px;">
           <div class="avatar" id="profAvatar" style="width:54px; height:54px; font-size:22px;">A</div>
           <div>
-            <div id="profDisplayNama" style="font-weight:700; font-size:18px;">Nama Anggota</div>
-            <div id="profDisplayId" style="font-size:12px; color:var(--muted);">ID: -</div>
+            <div id="profDisplayNama" style="font-weight:700; font-size:18px;">Nama Lengkap</div>
+            <div id="profDisplayUsername" style="font-size:12px; color:var(--muted);">Username: -</div>
           </div>
         </div>
 
         <div class="form-group">
-          <label>Ubah Nama Anggota</label>
+          <label>Username</label>
+          <input type="text" id="editUsername">
+        </div>
+
+        <div class="form-group">
+          <label>Nama Lengkap</label>
           <input type="text" id="editNama">
         </div>
 
         <div class="form-group">
-          <label>Ubah PIN Masuk</label>
+          <label>PIN Masuk</label>
           <input type="tel" id="editPin" maxlength="6">
         </div>
 
@@ -853,10 +858,10 @@
     };
 
     async function handleLogin() {
-      const nama = document.getElementById('loginNama').value.trim();
+      const username = document.getElementById('loginUsername').value.trim();
       const pin = document.getElementById('loginPin').value.trim();
-      if (!nama || !pin) {
-        showToast("Nama dan PIN wajib diisi!");
+      if (!username || !pin) {
+        showToast("Username dan PIN wajib diisi!");
         return;
       }
 
@@ -865,7 +870,7 @@
       btn.textContent = "Memproses...";
 
       try {
-        const res = await callBackend('login', { nama, pin });
+        const res = await callBackend('login', { username, pin });
         if (res.status === 'ok') {
           currentUser = res.user;
           localStorage.setItem('galeri_chat_user', JSON.stringify(currentUser));
@@ -1032,7 +1037,7 @@
     }
 
     function buildBubbleHtml(c) {
-      const isMe = currentUser && c.user_id === currentUser.user_id;
+      const isMe = currentUser && String(c.username || '').toLowerCase() === String(currentUser.username || '').toLowerCase();
       return `
         <div class="chat-bubble ${isMe ? 'me' : ''}">
           ${!isMe ? `<div class="chat-sender">${escapeHtml(c.nama)}</div>` : ''}
@@ -1048,7 +1053,8 @@
       const filteredPosts = searchQuery
         ? allPosts.filter(p =>
             String(p.caption || '').toLowerCase().includes(searchQuery) ||
-            String(p.nama || '').toLowerCase().includes(searchQuery)
+            String(p.nama || '').toLowerCase().includes(searchQuery) ||
+            String(p.username || '').toLowerCase().includes(searchQuery)
           )
         : allPosts;
 
@@ -1062,11 +1068,11 @@
       }
 
       container.innerHTML = filteredPosts.map(post => {
-        const inisial = (post.nama || 'A').charAt(0).toUpperCase();
+        const inisial = (post.nama || post.username || 'A').charAt(0).toUpperCase();
         const imgUrl = post.file_id ? `https://lh3.googleusercontent.com/d/${post.file_id}` : '';
         const downloadUrl = post.file_id ? `https://drive.google.com/uc?export=download&id=${post.file_id}` : '';
         const comments = allCommentsMap[post.post_id] || [];
-        const isOwner = currentUser && post.user_id === currentUser.user_id;
+        const isOwner = currentUser && String(post.username || '').toLowerCase() === String(currentUser.username || '').toLowerCase();
 
         // "Lihat (jumlah) komentar lainnya" di sebelah kiri (bawah Download), 1 komentar terakhir di kanan
         let previewHtml = '';
@@ -1228,7 +1234,7 @@
       const tempComment = {
         comment_id: 'TEMP-' + Date.now(),
         post_id: postId,
-        user_id: currentUser.user_id,
+        username: currentUser.username,
         nama: currentUser.nama,
         text: text,
         timestamp: new Date().toISOString()
@@ -1242,7 +1248,7 @@
       try {
         const res = await callBackend('addComment', {
           postId,
-          userId: currentUser.user_id,
+          username: currentUser.username,
           nama: currentUser.nama,
           text
         });
@@ -1262,7 +1268,7 @@
       try {
         const res = await callBackend('deletePost', {
           postId,
-          userId: currentUser.user_id
+          username: currentUser.username
         });
         if (res.status === 'ok') {
           showToast("Postingan dihapus");
@@ -1326,7 +1332,7 @@
 
       try {
         const res = await callBackend('uploadPost', {
-          userId: currentUser.user_id,
+          username: currentUser.username,
           nama: currentUser.nama,
           caption: caption,
           imageBase64: compressedBase64,
@@ -1357,21 +1363,24 @@
     // ==========================================
     function fillProfileForm() {
       if (!currentUser) return;
-      document.getElementById('profAvatar').textContent = currentUser.nama.charAt(0).toUpperCase();
-      document.getElementById('profDisplayNama').textContent = currentUser.nama;
-      document.getElementById('profDisplayId').textContent = "ID: " + currentUser.user_id;
-      document.getElementById('editNama').value = currentUser.nama;
+      const displayNama = currentUser.nama || currentUser.username;
+      document.getElementById('profAvatar').textContent = displayNama.charAt(0).toUpperCase();
+      document.getElementById('profDisplayNama').textContent = displayNama;
+      document.getElementById('profDisplayUsername').textContent = "Username: " + currentUser.username;
+      document.getElementById('editUsername').value = currentUser.username;
+      document.getElementById('editNama').value = currentUser.nama || "";
       document.getElementById('editPin').value = currentUser.pin;
       document.getElementById('editBio').value = currentUser.bio || "";
     }
 
     async function saveProfile() {
+      const newUsername = document.getElementById('editUsername').value.trim();
       const nama = document.getElementById('editNama').value.trim();
       const pin = document.getElementById('editPin').value.trim();
       const bio = document.getElementById('editBio').value.trim();
 
-      if (!nama || !pin) {
-        showToast("Nama dan PIN tidak boleh kosong!");
+      if (!newUsername || !nama || !pin) {
+        showToast("Username, Nama Lengkap, dan PIN tidak boleh kosong!");
         return;
       }
 
@@ -1381,7 +1390,8 @@
 
       try {
         const res = await callBackend('updateProfile', {
-          userId: currentUser.user_id,
+          username: currentUser.username,
+          newUsername,
           nama,
           pin,
           bio
