@@ -64,6 +64,22 @@
       justify-content: center;
       min-width: 0;
       flex-shrink: 0;
+      cursor: pointer;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      border-radius: 8px;
+      padding: 2px 4px;
+      margin-left: -4px;
+      transition: background 0.15s, transform 0.12s;
+    }
+
+    .topbar-brand:hover {
+      background: rgba(24, 119, 242, 0.06);
+    }
+
+    .topbar-brand:active {
+      background: rgba(24, 119, 242, 0.14);
+      transform: scale(0.98);
     }
 
     .topbar h1 {
@@ -1106,7 +1122,7 @@
 
   <!-- TOP BAR -->
   <div class="topbar">
-    <div class="topbar-brand">
+    <div class="topbar-brand" id="btnBrandRefresh" role="button" tabindex="0" onclick="handleBrandRefresh()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();handleBrandRefresh();}" aria-label="Segarkan halaman" title="Ketuk untuk menyegarkan">
       <h1>Pemdes Damarraja</h1>
       <span class="topbar-sub" id="headerSubTitle">Beranda</span>
     </div>
@@ -1117,7 +1133,6 @@
         <input type="text" id="searchInput" placeholder="Cari kiriman / nama..." oninput="handleSearchInput()">
         <button class="btn-close-search" onclick="closeInlineSearch()" title="Tutup pencarian">✕</button>
       </div>
-      <button class="btn-top" onclick="loadFeed(true)" aria-label="Segarkan" title="Segarkan">↻</button>
     </div>
   </div>
 
@@ -1620,6 +1635,14 @@
     // ==========================================
     // BERANDA (FEED + MULTI-FOTO & DOKUMEN + KOMENTAR)
     // ==========================================
+    function handleBrandRefresh() {
+      const isHome = document.getElementById('viewHome').classList.contains('active');
+      if (!isHome) {
+        switchTab('home');
+      }
+      loadFeed(true);
+    }
+
     async function loadFeed(manual) {
       if (manual) showToast("Memuat terbaru...");
       try {
