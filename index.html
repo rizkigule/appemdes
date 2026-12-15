@@ -1,0 +1,1007 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Galeri & Chat Anggota</title>
+  <style>
+    :root {
+      --primary: #1877f2;
+      --primary-dark: #145dbf;
+      --bg: #f0f2f5;
+      --card: #ffffff;
+      --text: #1c1e21;
+      --muted: #65676b;
+      --border: #dddfe2;
+      --bubble-me: #e7f3ff;
+      --bubble-other: #f0f2f5;
+      --danger: #e41e3f;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      padding-bottom: 72px;
+      padding-top: 56px;
+    }
+
+    .topbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 54px;
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      z-index: 100;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+    }
+
+    .topbar h1 {
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--primary);
+      letter-spacing: -0.3px;
+    }
+
+    .btn-refresh {
+      background: var(--bg);
+      border: none;
+      padding: 7px 12px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .btn-refresh:active {
+      opacity: 0.7;
+    }
+
+    .container {
+      max-width: 540px;
+      margin: 0 auto;
+      padding: 10px 10px 20px;
+    }
+
+    .view {
+      display: none;
+    }
+    .view.active {
+      display: block;
+    }
+
+    /* LOGIN SCREEN */
+    #loginScreen {
+      position: fixed;
+      inset: 0;
+      background: var(--bg);
+      z-index: 999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .login-card {
+      background: var(--card);
+      width: 100%;
+      max-width: 380px;
+      padding: 24px;
+      border-radius: 14px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+      text-align: center;
+    }
+
+    .login-card h2 {
+      color: var(--primary);
+      margin-bottom: 6px;
+      font-size: 22px;
+    }
+
+    .login-card p {
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 18px;
+      line-height: 1.4;
+    }
+
+    /* FORM ELEMENTS */
+    .form-group {
+      margin-bottom: 14px;
+      text-align: left;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 5px;
+      color: var(--text);
+    }
+
+    input[type="text"],
+    input[type="password"],
+    input[type="tel"],
+    textarea {
+      width: 100%;
+      padding: 11px 13px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 15px;
+      outline: none;
+      background: #fff;
+    }
+
+    input:focus, textarea:focus {
+      border-color: var(--primary);
+    }
+
+    .btn {
+      width: 100%;
+      padding: 12px;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--danger);
+      border: 1px solid var(--danger);
+      margin-top: 10px;
+    }
+
+    /* POST CARD */
+    .post-card {
+      background: var(--card);
+      border-radius: 12px;
+      margin-bottom: 12px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+      overflow: hidden;
+    }
+
+    .post-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px 8px;
+    }
+
+    .user-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 700;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .user-meta .name {
+      font-weight: 700;
+      font-size: 15px;
+      color: var(--text);
+    }
+
+    .user-meta .time {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .btn-del-post {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 12px;
+      cursor: pointer;
+      padding: 4px 8px;
+    }
+
+    .post-caption {
+      padding: 4px 14px 10px;
+      font-size: 14.5px;
+      line-height: 1.45;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .post-image-wrap {
+      width: 100%;
+      background: #000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      max-height: 460px;
+      overflow: hidden;
+    }
+
+    .post-image-wrap img {
+      width: 100%;
+      max-height: 460px;
+      object-fit: contain;
+      display: block;
+    }
+
+    .post-actions {
+      display: flex;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .action-btn {
+      flex: 1;
+      background: none;
+      border: none;
+      padding: 10px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-decoration: none;
+    }
+
+    .action-btn:active {
+      background: var(--bg);
+    }
+
+    .action-btn + .action-btn {
+      border-left: 1px solid var(--border);
+    }
+
+    /* COMMENTS / CHAT SECTION */
+    .chat-section {
+      padding: 10px 14px;
+      background: #fafafa;
+    }
+
+    .chat-list {
+      max-height: 240px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .chat-empty {
+      font-size: 12.5px;
+      color: var(--muted);
+      text-align: center;
+      padding: 6px 0;
+    }
+
+    .chat-bubble {
+      background: var(--bubble-other);
+      padding: 8px 12px;
+      border-radius: 14px;
+      max-width: 88%;
+      align-self: flex-start;
+      font-size: 13.5px;
+      line-height: 1.35;
+    }
+
+    .chat-bubble.me {
+      background: var(--bubble-me);
+      align-self: flex-end;
+    }
+
+    .chat-sender {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--primary-dark);
+      margin-bottom: 2px;
+    }
+
+    .chat-time {
+      font-size: 10px;
+      color: var(--muted);
+      margin-top: 3px;
+      text-align: right;
+    }
+
+    .chat-input-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .chat-input-row input {
+      flex: 1;
+      padding: 9px 13px;
+      border-radius: 20px;
+      font-size: 13.5px;
+    }
+
+    .btn-send {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 9px 15px;
+      border-radius: 20px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    /* UPLOAD VIEW */
+    .card-box {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 16px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+    }
+
+    .upload-box {
+      border: 2px dashed var(--border);
+      border-radius: 12px;
+      padding: 24px 16px;
+      text-align: center;
+      cursor: pointer;
+      margin-bottom: 14px;
+      background: #fafbfc;
+    }
+
+    .upload-box p {
+      color: var(--muted);
+      font-size: 14px;
+      margin-top: 6px;
+    }
+
+    #previewImg {
+      width: 100%;
+      max-height: 300px;
+      object-fit: contain;
+      border-radius: 10px;
+      margin-bottom: 14px;
+      display: none;
+      background: #000;
+    }
+
+    /* BOTTOM NAVIGATION */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 60px;
+      background: var(--card);
+      border-top: 1px solid var(--border);
+      display: flex;
+      z-index: 100;
+    }
+
+    .nav-item {
+      flex: 1;
+      border: none;
+      background: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      gap: 3px;
+    }
+
+    .nav-item.active {
+      color: var(--primary);
+    }
+
+    .nav-icon {
+      font-size: 20px;
+    }
+
+    /* TOAST */
+    #toast {
+      position: fixed;
+      bottom: 75px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(28, 30, 33, 0.9);
+      color: #fff;
+      padding: 9px 16px;
+      border-radius: 20px;
+      font-size: 13px;
+      z-index: 9999;
+      display: none;
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- LOGIN / DAFTAR ANGGOTA -->
+  <div id="loginScreen">
+    <div class="login-card">
+      <h2>Galeri & Chat</h2>
+      <p>Masukkan Nama dan PIN untuk masuk.<br>Jika nama belum terdaftar, akun otomatis dibuat.</p>
+      <div class="form-group">
+        <label>Nama Anggota</label>
+        <input type="text" id="loginNama" placeholder="Contoh: Rizki">
+      </div>
+      <div class="form-group">
+        <label>PIN (Angka)</label>
+        <input type="tel" id="loginPin" maxlength="6" placeholder="Contoh: 123456">
+      </div>
+      <button class="btn" id="btnLogin" onclick="handleLogin()">Masuk Sekarang</button>
+    </div>
+  </div>
+
+  <!-- TOP BAR -->
+  <div class="topbar">
+    <h1 id="headerTitle">Beranda</h1>
+    <button class="btn-refresh" onclick="loadFeed(true)">↻ Segarkan</button>
+  </div>
+
+  <!-- MAIN CONTAINER -->
+  <div class="container">
+
+    <!-- MENU 1: HOME / BERANDA -->
+    <div id="viewHome" class="view active">
+      <div id="feedContainer">
+        <div class="card-box" style="text-align:center; color:var(--muted);">Memuat beranda...</div>
+      </div>
+    </div>
+
+    <!-- MENU 2: TAMBAH FOTO / UPLOAD -->
+    <div id="viewUpload" class="view">
+      <div class="card-box">
+        <h3 style="margin-bottom:12px; font-size:17px;">Unggah Foto Baru</h3>
+        
+        <input type="file" id="fileInput" accept="image/*" style="display:none" onchange="handleFileSelect(event)">
+        <div class="upload-box" onclick="document.getElementById('fileInput').click()">
+          <div style="font-size:32px;">📷</div>
+          <strong>Pilih Foto dari Galeri / Kamera</strong>
+          <p>Foto otomatis dikompres agar cepat diunggah</p>
+        </div>
+
+        <img id="previewImg" alt="Preview">
+
+        <div class="form-group">
+          <label>Keterangan Foto</label>
+          <textarea id="postCaption" rows="3" placeholder="Tulis keterangan atau cerita tentang foto ini..."></textarea>
+        </div>
+
+        <button class="btn" id="btnUpload" onclick="submitPost()">Posting ke Beranda</button>
+      </div>
+    </div>
+
+    <!-- MENU 3: PROFIL ANGGOTA -->
+    <div id="viewProfile" class="view">
+      <div class="card-box">
+        <div style="display:flex; align-items:center; gap:12px; margin-bottom:18px;">
+          <div class="avatar" id="profAvatar" style="width:54px; height:54px; font-size:22px;">A</div>
+          <div>
+            <div id="profDisplayNama" style="font-weight:700; font-size:18px;">Nama Anggota</div>
+            <div id="profDisplayId" style="font-size:12px; color:var(--muted);">ID: -</div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Ubah Nama Anggota</label>
+          <input type="text" id="editNama">
+        </div>
+
+        <div class="form-group">
+          <label>Ubah PIN Masuk</label>
+          <input type="tel" id="editPin" maxlength="6">
+        </div>
+
+        <div class="form-group">
+          <label>Bio / Status Singkat</label>
+          <input type="text" id="editBio" placeholder="Tulis bio singkat...">
+        </div>
+
+        <button class="btn" id="btnSaveProfile" onclick="saveProfile()">Simpan Perubahan Profil</button>
+        <button class="btn btn-outline" onclick="logout()">Keluar Akun</button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- BOTTOM NAVIGATION -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" id="navHome" onclick="switchTab('home')">
+      <span class="nav-icon">🏠</span>
+      <span>Home</span>
+    </button>
+    <button class="nav-item" id="navUpload" onclick="switchTab('upload')">
+      <span class="nav-icon">➕</span>
+      <span>Tambah Foto</span>
+    </button>
+    <button class="nav-item" id="navProfile" onclick="switchTab('profile')">
+      <span class="nav-icon">👤</span>
+      <span>Profil</span>
+    </button>
+  </nav>
+
+  <div id="toast"></div>
+
+  <script>
+    // =========================================================================
+    // WAJIB DIISI UNTUK GITHUB PAGES:
+    // Ganti teks di bawah dengan URL Web App Google Apps Script Anda
+    // Contoh: "https://script.google.com/macros/s/AKfycbx.../exec"
+    // =========================================================================
+    const GAS_WEBAPP_URL = "TEMPEL_URL_WEB_APP_GOOGLE_APPS_SCRIPT_DI_SINI";
+
+    let currentUser = null;
+    let compressedBase64 = "";
+    let selectedMimeType = "image/jpeg";
+    let autoRefreshTimer = null;
+    let cachedFeedHash = "";
+
+    // Fetch API khusus untuk GitHub Pages -> Google Apps Script (hindari preflight CORS)
+    async function callBackend(action, payload = {}) {
+      if (!GAS_WEBAPP_URL || GAS_WEBAPP_URL.includes("TEMPEL_URL_WEB_APP")) {
+        throw new Error("URL Web App belum diisi di index.html!");
+      }
+
+      const response = await fetch(GAS_WEBAPP_URL, {
+        method: 'POST',
+        redirect: 'follow',
+        headers: {
+          'Content-Type': 'text/plain;charset=utf-8'
+        },
+        body: JSON.stringify({ action, ...payload })
+      });
+
+      if (!response.ok) {
+        throw new Error("HTTP Error: " + response.status);
+      }
+
+      return await response.json();
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.style.display = 'block';
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => { t.style.display = 'none'; }, 2800);
+    }
+
+    // ==========================================
+    // INIT & AUTENTIKASI
+    // ==========================================
+    window.onload = function() {
+      const saved = localStorage.getItem('galeri_chat_user');
+      if (saved) {
+        currentUser = JSON.parse(saved);
+        enterApp();
+      }
+    };
+
+    async function handleLogin() {
+      const nama = document.getElementById('loginNama').value.trim();
+      const pin = document.getElementById('loginPin').value.trim();
+      if (!nama || !pin) {
+        showToast("Nama dan PIN wajib diisi!");
+        return;
+      }
+
+      const btn = document.getElementById('btnLogin');
+      btn.disabled = true;
+      btn.textContent = "Memproses...";
+
+      try {
+        const res = await callBackend('login', { nama, pin });
+        if (res.status === 'ok') {
+          currentUser = res.user;
+          localStorage.setItem('galeri_chat_user', JSON.stringify(currentUser));
+          enterApp();
+        } else {
+          showToast(res.message || "Gagal masuk");
+        }
+      } catch (e) {
+        showToast(e.message || "Terjadi kesalahan koneksi");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Masuk Sekarang";
+      }
+    }
+
+    function enterApp() {
+      document.getElementById('loginScreen').style.display = 'none';
+      fillProfileForm();
+
+      // Tampilkan cache feed jika ada agar langsung muncul tanpa menunggu
+      const cachedPosts = localStorage.getItem('galeri_chat_posts');
+      const cachedComments = localStorage.getItem('galeri_chat_comments');
+      if (cachedPosts && cachedComments) {
+        renderFeed(JSON.parse(cachedPosts), JSON.parse(cachedComments));
+      }
+
+      loadFeed(true);
+      startPolling();
+    }
+
+    function logout() {
+      localStorage.removeItem('galeri_chat_user');
+      clearInterval(autoRefreshTimer);
+      location.reload();
+    }
+
+    // Auto-refresh komentar & postingan tiap 8 detik saat di tab Home dan halaman aktif
+    function startPolling() {
+      clearInterval(autoRefreshTimer);
+      autoRefreshTimer = setInterval(() => {
+        if (document.hidden) return;
+        const isHome = document.getElementById('viewHome').classList.contains('active');
+        const activeTag = document.activeElement ? document.activeElement.tagName : '';
+        if (isHome && activeTag !== 'INPUT' && activeTag !== 'TEXTAREA') {
+          loadFeed(false);
+        }
+      }, 8000);
+    }
+
+    // ==========================================
+    // NAVIGASI TAB
+    // ==========================================
+    function switchTab(tab) {
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+
+      if (tab === 'home') {
+        document.getElementById('viewHome').classList.add('active');
+        document.getElementById('navHome').classList.add('active');
+        document.getElementById('headerTitle').textContent = 'Beranda';
+      } else if (tab === 'upload') {
+        document.getElementById('viewUpload').classList.add('active');
+        document.getElementById('navUpload').classList.add('active');
+        document.getElementById('headerTitle').textContent = 'Tambah Foto';
+      } else if (tab === 'profile') {
+        document.getElementById('viewProfile').classList.add('active');
+        document.getElementById('navProfile').classList.add('active');
+        document.getElementById('headerTitle').textContent = 'Profil Anggota';
+        fillProfileForm();
+      }
+    }
+
+    // ==========================================
+    // BERANDA (FEED + DOWNLOAD + KOMENTAR CHAT)
+    // ==========================================
+    async function loadFeed(manual) {
+      if (manual) showToast("Memuat terbaru...");
+      try {
+        const res = await callBackend('getFeed');
+        if (res.status === 'ok') {
+          const newHash = JSON.stringify(res.posts) + JSON.stringify(res.comments);
+          if (newHash !== cachedFeedHash || manual) {
+            cachedFeedHash = newHash;
+            localStorage.setItem('galeri_chat_posts', JSON.stringify(res.posts));
+            localStorage.setItem('galeri_chat_comments', JSON.stringify(res.comments));
+            renderFeed(res.posts, res.comments);
+          }
+        }
+      } catch (e) {
+        if (manual) showToast(e.message || "Gagal memuat beranda");
+      }
+    }
+
+    function formatWaktu(isoStr) {
+      if (!isoStr) return '';
+      const d = new Date(isoStr);
+      if (isNaN(d.getTime())) return isoStr;
+      return d.toLocaleDateString('id-ID', {
+        day: '2-digit', month: 'short', year: 'numeric',
+        hour: '2-digit', minute: '2-digit'
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderFeed(posts, commentsMap) {
+      const container = document.getElementById('feedContainer');
+      if (!posts || posts.length === 0) {
+        container.innerHTML = `<div class="card-box" style="text-align:center; color:var(--muted);">Belum ada foto yang diunggah. Ketuk <b>Tambah Foto</b> di bawah untuk mulai!</div>`;
+        return;
+      }
+
+      container.innerHTML = posts.map(post => {
+        const inisial = (post.nama || 'A').charAt(0).toUpperCase();
+        const imgUrl = post.file_id ? `https://lh3.googleusercontent.com/d/${post.file_id}` : '';
+        const downloadUrl = post.file_id ? `https://drive.google.com/uc?export=download&id=${post.file_id}` : '';
+        const comments = commentsMap[post.post_id] || [];
+        const isOwner = currentUser && post.user_id === currentUser.user_id;
+
+        const commentsHtml = comments.length === 0
+          ? `<div class="chat-empty">Belum ada obrolan di foto ini.</div>`
+          : comments.map(c => {
+              const isMe = currentUser && c.user_id === currentUser.user_id;
+              return `
+                <div class="chat-bubble ${isMe ? 'me' : ''}">
+                  ${!isMe ? `<div class="chat-sender">${escapeHtml(c.nama)}</div>` : ''}
+                  <div>${escapeHtml(c.text)}</div>
+                  <div class="chat-time">${formatWaktu(c.timestamp)}</div>
+                </div>
+              `;
+            }).join('');
+
+        return `
+          <div class="post-card" id="card-${post.post_id}">
+            <div class="post-header">
+              <div class="user-info">
+                <div class="avatar">${inisial}</div>
+                <div class="user-meta">
+                  <div class="name">${escapeHtml(post.nama)}</div>
+                  <div class="time">${formatWaktu(post.timestamp)}</div>
+                </div>
+              </div>
+              ${isOwner ? `<button class="btn-del-post" onclick="removePost('${post.post_id}')">🗑️ Hapus</button>` : ''}
+            </div>
+
+            ${post.caption ? `<div class="post-caption">${escapeHtml(post.caption)}</div>` : ''}
+
+            ${imgUrl ? `
+              <div class="post-image-wrap">
+                <img src="${imgUrl}" loading="lazy" alt="Foto">
+              </div>
+            ` : ''}
+
+            <div class="post-actions">
+              <button class="action-btn" onclick="focusChat('${post.post_id}')">
+                💬 Komentar (${comments.length})
+              </button>
+              ${downloadUrl ? `
+                <a class="action-btn" href="${downloadUrl}" target="_blank" rel="noopener">
+                  ⬇️ Download
+                </a>
+              ` : ''}
+            </div>
+
+            <div class="chat-section">
+              <div class="chat-list" id="chatlist-${post.post_id}">
+                ${commentsHtml}
+              </div>
+              <div class="chat-input-row">
+                <input type="text" id="input-${post.post_id}" placeholder="Tulis pesan / komentar..." onkeydown="if(event.key==='Enter') sendComment('${post.post_id}')">
+                <button class="btn-send" onclick="sendComment('${post.post_id}')">Kirim</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      posts.forEach(p => {
+        const cl = document.getElementById(`chatlist-${p.post_id}`);
+        if (cl) cl.scrollTop = cl.scrollHeight;
+      });
+    }
+
+    function focusChat(postId) {
+      const inp = document.getElementById(`input-${postId}`);
+      if (inp) inp.focus();
+    }
+
+    async function sendComment(postId) {
+      const inp = document.getElementById(`input-${postId}`);
+      const text = inp.value.trim();
+      if (!text) return;
+
+      inp.value = '';
+      inp.blur();
+
+      const list = document.getElementById(`chatlist-${postId}`);
+      const emptyEl = list.querySelector('.chat-empty');
+      if (emptyEl) emptyEl.remove();
+
+      const tempBubble = document.createElement('div');
+      tempBubble.className = 'chat-bubble me';
+      tempBubble.innerHTML = `<div>${escapeHtml(text)}</div><div class="chat-time">Mengirim...</div>`;
+      list.appendChild(tempBubble);
+      list.scrollTop = list.scrollHeight;
+
+      try {
+        const res = await callBackend('addComment', {
+          postId,
+          userId: currentUser.user_id,
+          nama: currentUser.nama,
+          text
+        });
+        if (res.status === 'ok') {
+          loadFeed(false);
+        } else {
+          showToast(res.message || "Gagal kirim komentar");
+        }
+      } catch (e) {
+        showToast("Koneksi gagal");
+      }
+    }
+
+    async function removePost(postId) {
+      if (!confirm("Hapus foto dan postingan ini?")) return;
+      showToast("Menghapus...");
+      try {
+        const res = await callBackend('deletePost', {
+          postId,
+          userId: currentUser.user_id
+        });
+        if (res.status === 'ok') {
+          showToast("Postingan dihapus");
+          loadFeed(true);
+        } else {
+          showToast(res.message || "Gagal menghapus");
+        }
+      } catch (e) {
+        showToast("Gagal menghapus");
+      }
+    }
+
+    // ==========================================
+    // UPLOAD & KOMPRESI FOTO
+    // ==========================================
+    function handleFileSelect(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement('canvas');
+          const MAX_WIDTH = 1080;
+          let width = img.width;
+          let height = img.height;
+
+          if (width > MAX_WIDTH) {
+            height = Math.round((height * MAX_WIDTH) / width);
+            width = MAX_WIDTH;
+          }
+
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, width, height);
+
+          compressedBase64 = canvas.toDataURL('image/jpeg', 0.8);
+          selectedMimeType = 'image/jpeg';
+
+          const preview = document.getElementById('previewImg');
+          preview.src = compressedBase64;
+          preview.style.display = 'block';
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function submitPost() {
+      const caption = document.getElementById('postCaption').value.trim();
+      if (!compressedBase64 && !caption) {
+        showToast("Pilih foto atau isi keterangan terlebih dahulu!");
+        return;
+      }
+
+      const btn = document.getElementById('btnUpload');
+      btn.disabled = true;
+      btn.textContent = "Mengunggah...";
+
+      try {
+        const res = await callBackend('uploadPost', {
+          userId: currentUser.user_id,
+          nama: currentUser.nama,
+          caption: caption,
+          imageBase64: compressedBase64,
+          mimeType: selectedMimeType
+        });
+
+        if (res.status === 'ok') {
+          showToast("Berhasil diposting!");
+          compressedBase64 = "";
+          document.getElementById('fileInput').value = "";
+          document.getElementById('previewImg').style.display = "none";
+          document.getElementById('postCaption').value = "";
+          switchTab('home');
+          loadFeed(true);
+        } else {
+          showToast(res.message || "Gagal mengunggah");
+        }
+      } catch (e) {
+        showToast("Gagal mengunggah foto");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Posting ke Beranda";
+      }
+    }
+
+    // ==========================================
+    // PROFIL ANGGOTA
+    // ==========================================
+    function fillProfileForm() {
+      if (!currentUser) return;
+      document.getElementById('profAvatar').textContent = currentUser.nama.charAt(0).toUpperCase();
+      document.getElementById('profDisplayNama').textContent = currentUser.nama;
+      document.getElementById('profDisplayId').textContent = "ID: " + currentUser.user_id;
+      document.getElementById('editNama').value = currentUser.nama;
+      document.getElementById('editPin').value = currentUser.pin;
+      document.getElementById('editBio').value = currentUser.bio || "";
+    }
+
+    async function saveProfile() {
+      const nama = document.getElementById('editNama').value.trim();
+      const pin = document.getElementById('editPin').value.trim();
+      const bio = document.getElementById('editBio').value.trim();
+
+      if (!nama || !pin) {
+        showToast("Nama dan PIN tidak boleh kosong!");
+        return;
+      }
+
+      const btn = document.getElementById('btnSaveProfile');
+      btn.disabled = true;
+      btn.textContent = "Menyimpan...";
+
+      try {
+        const res = await callBackend('updateProfile', {
+          userId: currentUser.user_id,
+          nama,
+          pin,
+          bio
+        });
+
+        if (res.status === 'ok') {
+          currentUser = res.user;
+          localStorage.setItem('galeri_chat_user', JSON.stringify(currentUser));
+          fillProfileForm();
+          showToast("Profil berhasil diperbarui!");
+        } else {
+          showToast(res.message || "Gagal memperbarui profil");
+        }
+      } catch (e) {
+        showToast("Terjadi kesalahan koneksi");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Simpan Perubahan Profil";
+      }
+    }
+  </script>
+</body>
+</html>
