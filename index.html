@@ -739,6 +739,83 @@
       max-height: 92vh;
     }
 
+    /* POPUP KONFIRMASI KHUSUS (HAPUS POSTINGAN / KOMENTAR) */
+    .confirm-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      z-index: 800;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .confirm-overlay.open {
+      display: flex;
+    }
+
+    .confirm-card {
+      background: var(--card);
+      width: 100%;
+      max-width: 340px;
+      border-radius: 16px;
+      padding: 20px 18px 16px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
+      text-align: center;
+      animation: popIn 0.15s ease-out;
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.94); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .confirm-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 18px;
+      line-height: 1.4;
+    }
+
+    .confirm-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn-confirm-cancel {
+      flex: 1;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-confirm-cancel:active {
+      opacity: 0.75;
+    }
+
+    .btn-confirm-yes {
+      flex: 1;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: none;
+      background: var(--danger);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-confirm-yes:active {
+      opacity: 0.8;
+    }
+
     @keyframes slideUp {
       from { transform: translateY(100%); }
       to { transform: translateY(0); }
@@ -1182,6 +1259,17 @@
     </div>
   </div>
 
+  <!-- POPUP MODAL KONFIRMASI HAPUS -->
+  <div class="confirm-overlay" id="confirmModal" onclick="if(event.target===this) closeConfirmModal(false)">
+    <div class="confirm-card">
+      <div class="confirm-title" id="confirmModalMessage">Yakin menghapus postingan ini ?</div>
+      <div class="confirm-actions">
+        <button type="button" class="btn-confirm-cancel" onclick="closeConfirmModal(false)">Batal</button>
+        <button type="button" class="btn-confirm-yes" id="btnConfirmYes" onclick="closeConfirmModal(true)">Hapus</button>
+      </div>
+    </div>
+  </div>
+
   <!-- BOTTOM NAVIGATION -->
   <nav class="bottom-nav">
     <button class="nav-item active" id="navHome" onclick="switchTab('home')">
@@ -1220,6 +1308,25 @@
     let editNewFilesQueue = [];      // { name, size, mimeType, isImage, base64 }
     let savedScrollY = 0;
     let modalHistoryPushed = false;
+    let pendingConfirmResolver = null;
+
+    function openConfirmPopup(message) {
+      return new Promise((resolve) => {
+        pendingConfirmResolver = resolve;
+        document.getElementById('confirmModalMessage').textContent = message;
+        document.getElementById('confirmModal').classList.add('open');
+      });
+    }
+
+    function closeConfirmModal(confirmed) {
+      const overlay = document.getElementById('confirmModal');
+      if (overlay) overlay.classList.remove('open');
+      if (pendingConfirmResolver) {
+        const resolver = pendingConfirmResolver;
+        pendingConfirmResolver = null;
+        resolver(Boolean(confirmed));
+      }
+    }
 
     // Fetch API khusus untuk GitHub Pages -> Google Apps Script
     async function callBackend(action, payload = {}) {
@@ -1268,6 +1375,9 @@
 
     // Tangkap tombol kembali (browser / Android back) saat pop up terbuka
     window.addEventListener('popstate', function() {
+      if (pendingConfirmResolver) {
+        closeConfirmModal(false);
+      }
       if (activeModalPostId) {
         modalHistoryPushed = false;
         closeCommentsModal(false);
@@ -1284,6 +1394,13 @@
 
     // Cegah scroll halaman utama saat menyentuh backdrop overlay
     document.addEventListener('touchmove', function(e) {
+      if (pendingConfirmResolver) {
+        const confirmCard = document.querySelector('#confirmModal .confirm-card');
+        if (!confirmCard || !confirmCard.contains(e.target)) {
+          e.preventDefault();
+        }
+        return;
+      }
       if (!activeModalPostId && !activePhotoModalPostId && !activeEditPostId) return;
       const commentBody = document.getElementById('modalCommentsList');
       const photoBody = document.getElementById('modalPhotosList');
@@ -1894,7 +2011,8 @@
     }
 
     async function removeComment(postId, commentId) {
-      if (!confirm("Hapus komentar ini?")) return;
+      const ok = await openConfirmPopup("Yakin menghapus komentar ini ?");
+      if (!ok) return;
 
       const prevComments = allCommentsMap[postId] ? [...allCommentsMap[postId]] : [];
       if (allCommentsMap[postId]) {
@@ -2104,7 +2222,8 @@
     }
 
     async function removePost(postId) {
-      if (!confirm("Hapus kiriman beserta semua lampiran ini?")) return;
+      const ok = await openConfirmPopup("Yakin menghapus postingan ini ?");
+      if (!ok) return;
       showToast("Menghapus...");
       try {
         const res = await callBackend('deletePost', {
