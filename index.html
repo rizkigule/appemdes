@@ -354,7 +354,7 @@
       border-left: 1px solid var(--border);
     }
 
-    /* COMMENTS PREVIEW IN FEED (RIGHT ALIGNED UNDER COMMENT BUTTON) */
+    /* COMMENTS PREVIEW IN FEED (COMPACT SPLIT ROW) */
     .chat-preview-section {
       padding: 10px 14px;
       background: #fafafa;
@@ -363,31 +363,46 @@
       gap: 8px;
     }
 
+    .comments-split-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .comments-left-col {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: flex-start;
+      padding-top: 4px;
+    }
+
     .comments-right-col {
+      flex: 1;
       display: flex;
       flex-direction: column;
       align-items: flex-end;
-      gap: 5px;
-      width: 100%;
+      min-width: 0;
     }
 
     .comments-right-col .chat-bubble {
       align-self: flex-end;
+      max-width: 100%;
     }
 
     .btn-more-comments {
       background: none;
       border: none;
       color: var(--primary);
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 700;
-      text-align: right;
+      text-align: left;
       cursor: pointer;
-      padding: 2px 4px;
+      padding: 2px 0;
       display: inline-flex;
       align-items: center;
-      justify-content: flex-end;
-      gap: 4px;
+      line-height: 1.3;
     }
 
     .btn-more-comments:active {
@@ -1053,7 +1068,7 @@
         const comments = allCommentsMap[post.post_id] || [];
         const isOwner = currentUser && post.user_id === currentUser.user_id;
 
-        // "Lihat (jumlah) komentar lainnya" di atas 1 komentar terakhir yang terlihat
+        // "Lihat (jumlah) komentar lainnya" di sebelah kiri (bawah Download), 1 komentar terakhir di kanan
         let previewHtml = '';
         if (comments.length === 0) {
           previewHtml = `<div class="chat-empty">Belum ada komentar di foto ini.</div>`;
@@ -1061,13 +1076,17 @@
           const latestComment = comments[comments.length - 1];
           const hiddenCount = comments.length - 1;
           previewHtml = `
-            <div class="comments-right-col">
-              ${hiddenCount > 0 ? `
-                <button class="btn-more-comments" onclick="openCommentsModal('${post.post_id}')">
-                  Lihat ${hiddenCount} komentar lainnya
-                </button>
-              ` : ''}
-              ${buildBubbleHtml(latestComment)}
+            <div class="comments-split-row">
+              <div class="comments-left-col">
+                ${hiddenCount > 0 ? `
+                  <button class="btn-more-comments" onclick="openCommentsModal('${post.post_id}')">
+                    Lihat ${hiddenCount} komentar lainnya
+                  </button>
+                ` : ''}
+              </div>
+              <div class="comments-right-col">
+                ${buildBubbleHtml(latestComment)}
+              </div>
             </div>
           `;
         }
