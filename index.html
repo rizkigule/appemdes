@@ -630,11 +630,33 @@
       margin-bottom: 2px;
     }
 
+    .chat-footer-meta {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 3px;
+    }
+
     .chat-time {
       font-size: 10px;
       color: var(--muted);
-      margin-top: 3px;
       text-align: right;
+    }
+
+    .btn-del-comment {
+      background: none;
+      border: none;
+      color: var(--danger);
+      font-size: 10.5px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 0;
+      opacity: 0.85;
+    }
+
+    .btn-del-comment:active {
+      opacity: 0.5;
     }
 
     .chat-input-row {
@@ -1437,11 +1459,15 @@
 
     function buildBubbleHtml(c) {
       const isMe = currentUser && String(c.username || '').toLowerCase() === String(currentUser.username || '').toLowerCase();
+      const canDelete = isMe && c.comment_id && !String(c.comment_id).startsWith('TEMP-');
       return `
         <div class="chat-bubble ${isMe ? 'me' : ''}">
           ${!isMe ? `<div class="chat-sender">${escapeHtml(c.nama)}</div>` : ''}
           <div>${escapeHtml(c.text)}</div>
-          <div class="chat-time">${formatWaktu(c.timestamp)}</div>
+          <div class="chat-footer-meta">
+            <span class="chat-time">${formatWaktu(c.timestamp)}</span>
+            ${canDelete ? `<button type="button" class="btn-del-comment" onclick="removeComment('${c.post_id}', '${c.comment_id}')">Hapus</button>` : ''}
+          </div>
         </div>
       `;
     }
@@ -1794,6 +1820,44 @@
           showToast(res.message || "Gagal kirim komentar");
         }
       } catch (e) {
+        showToast("Koneksi gagal");
+      }
+    }
+
+    async function removeComment(postId, commentId) {
+      if (!confirm("Hapus komentar ini?")) return;
+
+      const prevComments = allCommentsMap[postId] ? [...allCommentsMap[postId]] : [];
+      if (allCommentsMap[postId]) {
+        allCommentsMap[postId] = allCommentsMap[postId].filter(c => c.comment_id !== commentId);
+        renderFeed();
+        if (activeModalPostId === postId) {
+          renderModalComments(postId);
+        }
+      }
+
+      try {
+        const res = await callBackend('deleteComment', {
+          commentId,
+          username: currentUser.username
+        });
+        if (res.status === 'ok') {
+          showToast("Komentar dihapus");
+          loadFeed(false);
+        } else {
+          allCommentsMap[postId] = prevComments;
+          renderFeed();
+          if (activeModalPostId === postId) {
+            renderModalComments(postId);
+          }
+          showToast(res.message || "Gagal menghapus komentar");
+        }
+      } catch (e) {
+        allCommentsMap[postId] = prevComments;
+        renderFeed();
+        if (activeModalPostId === postId) {
+          renderModalComments(postId);
+        }
         showToast("Koneksi gagal");
       }
     }
