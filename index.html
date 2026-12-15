@@ -349,7 +349,7 @@
       border-left: 1px solid var(--border);
     }
 
-    /* COMMENTS PREVIEW IN FEED (ONLY 1 SHOWN) */
+    /* COMMENTS PREVIEW IN FEED (RIGHT ALIGNED UNDER COMMENT BUTTON) */
     .chat-preview-section {
       padding: 10px 14px;
       background: #fafafa;
@@ -358,17 +358,30 @@
       gap: 8px;
     }
 
+    .comments-right-col {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 5px;
+      width: 100%;
+    }
+
+    .comments-right-col .chat-bubble {
+      align-self: flex-end;
+    }
+
     .btn-more-comments {
       background: none;
       border: none;
       color: var(--primary);
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 700;
-      text-align: left;
+      text-align: right;
       cursor: pointer;
-      padding: 2px 0;
+      padding: 2px 4px;
       display: inline-flex;
       align-items: center;
+      justify-content: flex-end;
       gap: 4px;
     }
 
@@ -379,7 +392,7 @@
     .chat-empty {
       font-size: 12.5px;
       color: var(--muted);
-      text-align: center;
+      text-align: right;
       padding: 4px 0;
     }
 
@@ -627,14 +640,12 @@
   <div class="topbar">
     <h1 id="headerTitle">Beranda</h1>
     <div class="topbar-actions" id="homeTopActions">
-      <!-- Tombol Cari yang berubah langsung menjadi kolom input teks saat diklik -->
       <button class="btn-top" id="btnToggleSearch" onclick="openInlineSearch()" aria-label="Cari" title="Cari">🔍</button>
       <div class="inline-search-box" id="inlineSearchBox">
         <span>🔍</span>
         <input type="text" id="searchInput" placeholder="Cari foto / nama..." oninput="handleSearchInput()">
         <button class="btn-close-search" onclick="closeInlineSearch()" title="Tutup pencarian">✕</button>
       </div>
-      <!-- Tombol Segarkan ikon saja tanpa teks -->
       <button class="btn-top" onclick="loadFeed(true)" aria-label="Segarkan" title="Segarkan">↻</button>
     </div>
   </div>
@@ -921,7 +932,7 @@
     }
 
     // ==========================================
-    // BERANDA (FEED + 1 KOMENTAR + POPUP SEMUA KOMENTAR)
+    // BERANDA (FEED + DOWNLOAD KIRI & KOMENTAR KANAN)
     // ==========================================
     async function loadFeed(manual) {
       if (manual) showToast("Memuat terbaru...");
@@ -1002,6 +1013,7 @@
         const comments = allCommentsMap[post.post_id] || [];
         const isOwner = currentUser && post.user_id === currentUser.user_id;
 
+        // 1 komentar terakhir & tombol lihat komentar lainnya di bawah posisi tombol Komentar (sebelah kanan)
         let previewHtml = '';
         if (comments.length === 0) {
           previewHtml = `<div class="chat-empty">Belum ada komentar di foto ini.</div>`;
@@ -1009,12 +1021,14 @@
           const latestComment = comments[comments.length - 1];
           const hiddenCount = comments.length - 1;
           previewHtml = `
-            ${hiddenCount > 0 ? `
-              <button class="btn-more-comments" onclick="openCommentsModal('${post.post_id}')">
-                Lihat ${hiddenCount} komentar lainnya...
-              </button>
-            ` : ''}
-            ${buildBubbleHtml(latestComment)}
+            <div class="comments-right-col">
+              ${buildBubbleHtml(latestComment)}
+              ${hiddenCount > 0 ? `
+                <button class="btn-more-comments" onclick="openCommentsModal('${post.post_id}')">
+                  Lihat ${hiddenCount} komentar lainnya...
+                </button>
+              ` : ''}
+            </div>
           `;
         }
 
@@ -1040,14 +1054,14 @@
             ` : ''}
 
             <div class="post-actions">
-              <button class="action-btn" onclick="openCommentsModal('${post.post_id}')">
-                💬 Komentar (${comments.length})
-              </button>
               ${downloadUrl ? `
                 <a class="action-btn" href="${downloadUrl}" target="_blank" rel="noopener">
                   ⬇️ Download
                 </a>
               ` : ''}
+              <button class="action-btn" onclick="openCommentsModal('${post.post_id}')">
+                💬 Komentar (${comments.length})
+              </button>
             </div>
 
             <div class="chat-preview-section">
@@ -1087,7 +1101,7 @@
       const comments = allCommentsMap[postId] || [];
 
       if (comments.length === 0) {
-        listEl.innerHTML = `<div class="chat-empty" style="margin-top:20px;">Belum ada komentar. Jadilah yang pertama berkomentar!</div>`;
+        listEl.innerHTML = `<div class="chat-empty" style="text-align:center; margin-top:20px;">Belum ada komentar. Jadilah yang pertama berkomentar!</div>`;
       } else {
         listEl.innerHTML = comments.map(c => buildBubbleHtml(c)).join('');
         listEl.scrollTop = listEl.scrollHeight;
