@@ -32,6 +32,7 @@
       padding-top: 56px;
     }
 
+    /* TOP BAR */
     .topbar {
       position: fixed;
       top: 0;
@@ -43,7 +44,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 0 16px;
+      padding: 0 14px;
       z-index: 100;
       box-shadow: 0 1px 2px rgba(0,0,0,0.05);
     }
@@ -55,10 +56,16 @@
       letter-spacing: -0.3px;
     }
 
-    .btn-refresh {
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-top {
       background: var(--bg);
       border: none;
-      padding: 7px 12px;
+      padding: 7px 11px;
       border-radius: 20px;
       font-size: 13px;
       font-weight: 600;
@@ -69,8 +76,58 @@
       gap: 4px;
     }
 
-    .btn-refresh:active {
+    .btn-top.active-search {
+      background: var(--bubble-me);
+      color: var(--primary);
+    }
+
+    .btn-top:active {
       opacity: 0.7;
+    }
+
+    /* SEARCH BAR SLIDE-DOWN */
+    .search-bar-wrap {
+      display: none;
+      position: sticky;
+      top: 54px;
+      z-index: 90;
+      background: var(--card);
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+    }
+
+    .search-bar-wrap.open {
+      display: block;
+    }
+
+    .search-input-box {
+      max-width: 540px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      background: var(--bg);
+      border-radius: 20px;
+      padding: 2px 12px;
+    }
+
+    .search-input-box input {
+      flex: 1;
+      border: none;
+      background: transparent;
+      padding: 8px 6px;
+      font-size: 14px;
+      outline: none;
+    }
+
+    .btn-clear-search {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 16px;
+      cursor: pointer;
+      padding: 4px;
+      display: none;
     }
 
     .container {
@@ -287,33 +344,45 @@
       border-left: 1px solid var(--border);
     }
 
-    /* COMMENTS / CHAT SECTION */
-    .chat-section {
+    /* COMMENTS PREVIEW IN FEED (ONLY 1 SHOWN) */
+    .chat-preview-section {
       padding: 10px 14px;
       background: #fafafa;
-    }
-
-    .chat-list {
-      max-height: 240px;
-      overflow-y: auto;
       display: flex;
       flex-direction: column;
       gap: 8px;
-      margin-bottom: 10px;
+    }
+
+    .btn-more-comments {
+      background: none;
+      border: none;
+      color: var(--primary);
+      font-size: 13px;
+      font-weight: 700;
+      text-align: left;
+      cursor: pointer;
+      padding: 2px 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .btn-more-comments:active {
+      opacity: 0.7;
     }
 
     .chat-empty {
       font-size: 12.5px;
       color: var(--muted);
       text-align: center;
-      padding: 6px 0;
+      padding: 4px 0;
     }
 
     .chat-bubble {
       background: var(--bubble-other);
       padding: 8px 12px;
       border-radius: 14px;
-      max-width: 88%;
+      max-width: 90%;
       align-self: flex-start;
       font-size: 13.5px;
       line-height: 1.35;
@@ -360,6 +429,87 @@
       font-weight: 700;
       font-size: 13px;
       cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* POPUP MODAL SEMUA KOMENTAR */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      z-index: 500;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal-sheet {
+      background: var(--card);
+      width: 100%;
+      max-width: 540px;
+      height: 82vh;
+      max-height: 680px;
+      border-top-left-radius: 18px;
+      border-top-right-radius: 18px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 -4px 20px rgba(0,0,0,0.18);
+      animation: slideUp 0.2s ease-out;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+
+    .modal-header {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--card);
+    }
+
+    .modal-header h3 {
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .btn-close-modal {
+      background: var(--bg);
+      border: none;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background: #fafafa;
+    }
+
+    .modal-footer {
+      padding: 10px 14px;
+      border-top: 1px solid var(--border);
+      background: var(--card);
     }
 
     /* UPLOAD VIEW */
@@ -471,7 +621,19 @@
   <!-- TOP BAR -->
   <div class="topbar">
     <h1 id="headerTitle">Beranda</h1>
-    <button class="btn-refresh" onclick="loadFeed(true)">↻ Segarkan</button>
+    <div class="topbar-actions" id="homeTopActions">
+      <button class="btn-top" id="btnToggleSearch" onclick="toggleSearchBar()">🔍 Cari</button>
+      <button class="btn-top" onclick="loadFeed(true)">↻ Segarkan</button>
+    </div>
+  </div>
+
+  <!-- SEARCH BAR (MUNCUL SAAT TOMBOL CARI DIKLIK DI HOME) -->
+  <div class="search-bar-wrap" id="searchBarWrap">
+    <div class="search-input-box">
+      <span>🔍</span>
+      <input type="text" id="searchInput" placeholder="Cari keterangan foto atau nama anggota..." oninput="handleSearchInput()">
+      <button class="btn-clear-search" id="btnClearSearch" onclick="clearSearch()">✕</button>
+    </div>
   </div>
 
   <!-- MAIN CONTAINER -->
@@ -540,6 +702,25 @@
 
   </div>
 
+  <!-- POPUP MODAL SEMUA KOMENTAR -->
+  <div class="modal-overlay" id="commentsModal" onclick="if(event.target===this) closeCommentsModal()">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 id="modalPostTitle">Semua Komentar</h3>
+        <button class="btn-close-modal" onclick="closeCommentsModal()">✕</button>
+      </div>
+      <div class="modal-body" id="modalCommentsList">
+        <!-- Daftar semua komentar akan dirender di sini -->
+      </div>
+      <div class="modal-footer">
+        <div class="chat-input-row">
+          <input type="text" id="modalCommentInput" placeholder="Tulis komentar di sini..." onkeydown="if(event.key==='Enter') sendModalComment()">
+          <button class="btn-send" onclick="sendModalComment()">Kirim</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- BOTTOM NAVIGATION -->
   <nav class="bottom-nav">
     <button class="nav-item active" id="navHome" onclick="switchTab('home')">
@@ -564,7 +745,7 @@
     // Ganti teks di bawah dengan URL Web App Google Apps Script Anda
     // Contoh: "https://script.google.com/macros/s/AKfycbx.../exec"
     // =========================================================================
-    const GAS_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbxUEDIkO7fZ-U_4sbw3yaXcwEAmv3fxip51S6zeW8r1ORLyzUOwiJMUB1QdJjtjLvrh7Q/exec";
+    const GAS_WEBAPP_URL = "TEMPEL_URL_WEB_APP_GOOGLE_APPS_SCRIPT_DI_SINI";
 
     let currentUser = null;
     let compressedBase64 = "";
@@ -572,7 +753,12 @@
     let autoRefreshTimer = null;
     let cachedFeedHash = "";
 
-    // Fetch API khusus untuk GitHub Pages -> Google Apps Script (hindari preflight CORS)
+    let allPosts = [];
+    let allCommentsMap = {};
+    let searchQuery = "";
+    let activeModalPostId = null;
+
+    // Fetch API khusus untuk GitHub Pages -> Google Apps Script
     async function callBackend(action, payload = {}) {
       if (!GAS_WEBAPP_URL || GAS_WEBAPP_URL.includes("TEMPEL_URL_WEB_APP")) {
         throw new Error("URL Web App belum diisi di index.html!");
@@ -646,11 +832,12 @@
       document.getElementById('loginScreen').style.display = 'none';
       fillProfileForm();
 
-      // Tampilkan cache feed jika ada agar langsung muncul tanpa menunggu
       const cachedPosts = localStorage.getItem('galeri_chat_posts');
       const cachedComments = localStorage.getItem('galeri_chat_comments');
       if (cachedPosts && cachedComments) {
-        renderFeed(JSON.parse(cachedPosts), JSON.parse(cachedComments));
+        allPosts = JSON.parse(cachedPosts);
+        allCommentsMap = JSON.parse(cachedComments);
+        renderFeed();
       }
 
       loadFeed(true);
@@ -663,7 +850,7 @@
       location.reload();
     }
 
-    // Auto-refresh komentar & postingan tiap 8 detik saat di tab Home dan halaman aktif
+    // Auto-refresh komentar & postingan tiap 8 detik
     function startPolling() {
       clearInterval(autoRefreshTimer);
       autoRefreshTimer = setInterval(() => {
@@ -677,30 +864,72 @@
     }
 
     // ==========================================
-    // NAVIGASI TAB
+    // NAVIGASI TAB & PENCARIAN
     // ==========================================
     function switchTab(tab) {
       document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
       document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
 
+      const homeActions = document.getElementById('homeTopActions');
+      const searchWrap = document.getElementById('searchBarWrap');
+
       if (tab === 'home') {
         document.getElementById('viewHome').classList.add('active');
         document.getElementById('navHome').classList.add('active');
         document.getElementById('headerTitle').textContent = 'Beranda';
+        homeActions.style.display = 'flex';
       } else if (tab === 'upload') {
         document.getElementById('viewUpload').classList.add('active');
         document.getElementById('navUpload').classList.add('active');
         document.getElementById('headerTitle').textContent = 'Tambah Foto';
+        homeActions.style.display = 'none';
+        searchWrap.classList.remove('open');
       } else if (tab === 'profile') {
         document.getElementById('viewProfile').classList.add('active');
         document.getElementById('navProfile').classList.add('active');
         document.getElementById('headerTitle').textContent = 'Profil Anggota';
+        homeActions.style.display = 'none';
+        searchWrap.classList.remove('open');
         fillProfileForm();
       }
     }
 
+    function toggleSearchBar() {
+      const wrap = document.getElementById('searchBarWrap');
+      const btn = document.getElementById('btnToggleSearch');
+      const inp = document.getElementById('searchInput');
+
+      if (wrap.classList.contains('open')) {
+        wrap.classList.remove('open');
+        btn.classList.remove('active-search');
+        if (searchQuery) {
+          clearSearch();
+        }
+      } else {
+        wrap.classList.add('open');
+        btn.classList.add('active-search');
+        inp.focus();
+      }
+    }
+
+    function handleSearchInput() {
+      const inp = document.getElementById('searchInput');
+      const clearBtn = document.getElementById('btnClearSearch');
+      searchQuery = inp.value.trim().toLowerCase();
+      clearBtn.style.display = searchQuery ? 'block' : 'none';
+      renderFeed();
+    }
+
+    function clearSearch() {
+      const inp = document.getElementById('searchInput');
+      inp.value = '';
+      searchQuery = '';
+      document.getElementById('btnClearSearch').style.display = 'none';
+      renderFeed();
+    }
+
     // ==========================================
-    // BERANDA (FEED + DOWNLOAD + KOMENTAR CHAT)
+    // BERANDA (FEED + 1 KOMENTAR + POPUP SEMUA KOMENTAR)
     // ==========================================
     async function loadFeed(manual) {
       if (manual) showToast("Memuat terbaru...");
@@ -710,9 +939,16 @@
           const newHash = JSON.stringify(res.posts) + JSON.stringify(res.comments);
           if (newHash !== cachedFeedHash || manual) {
             cachedFeedHash = newHash;
-            localStorage.setItem('galeri_chat_posts', JSON.stringify(res.posts));
-            localStorage.setItem('galeri_chat_comments', JSON.stringify(res.comments));
-            renderFeed(res.posts, res.comments);
+            allPosts = res.posts || [];
+            allCommentsMap = res.comments || {};
+            localStorage.setItem('galeri_chat_posts', JSON.stringify(allPosts));
+            localStorage.setItem('galeri_chat_comments', JSON.stringify(allCommentsMap));
+            renderFeed();
+
+            // Jika popup komentar sedang terbuka, perbarui juga isinya secara real-time
+            if (activeModalPostId) {
+              renderModalComments(activeModalPostId);
+            }
           }
         }
       } catch (e) {
@@ -738,32 +974,59 @@
         .replace(/"/g, "&quot;");
     }
 
-    function renderFeed(posts, commentsMap) {
+    function buildBubbleHtml(c) {
+      const isMe = currentUser && c.user_id === currentUser.user_id;
+      return `
+        <div class="chat-bubble ${isMe ? 'me' : ''}">
+          ${!isMe ? `<div class="chat-sender">${escapeHtml(c.nama)}</div>` : ''}
+          <div>${escapeHtml(c.text)}</div>
+          <div class="chat-time">${formatWaktu(c.timestamp)}</div>
+        </div>
+      `;
+    }
+
+    function renderFeed() {
       const container = document.getElementById('feedContainer');
-      if (!posts || posts.length === 0) {
-        container.innerHTML = `<div class="card-box" style="text-align:center; color:var(--muted);">Belum ada foto yang diunggah. Ketuk <b>Tambah Foto</b> di bawah untuk mulai!</div>`;
+
+      const filteredPosts = searchQuery
+        ? allPosts.filter(p =>
+            String(p.caption || '').toLowerCase().includes(searchQuery) ||
+            String(p.nama || '').toLowerCase().includes(searchQuery)
+          )
+        : allPosts;
+
+      if (!filteredPosts || filteredPosts.length === 0) {
+        if (searchQuery) {
+          container.innerHTML = `<div class="card-box" style="text-align:center; color:var(--muted);">Tidak ditemukan konten untuk pencarian "<b>${escapeHtml(searchQuery)}</b>".</div>`;
+        } else {
+          container.innerHTML = `<div class="card-box" style="text-align:center; color:var(--muted);">Belum ada foto yang diunggah. Ketuk <b>Tambah Foto</b> di bawah untuk mulai!</div>`;
+        }
         return;
       }
 
-      container.innerHTML = posts.map(post => {
+      container.innerHTML = filteredPosts.map(post => {
         const inisial = (post.nama || 'A').charAt(0).toUpperCase();
         const imgUrl = post.file_id ? `https://lh3.googleusercontent.com/d/${post.file_id}` : '';
         const downloadUrl = post.file_id ? `https://drive.google.com/uc?export=download&id=${post.file_id}` : '';
-        const comments = commentsMap[post.post_id] || [];
+        const comments = allCommentsMap[post.post_id] || [];
         const isOwner = currentUser && post.user_id === currentUser.user_id;
 
-        const commentsHtml = comments.length === 0
-          ? `<div class="chat-empty">Belum ada obrolan di foto ini.</div>`
-          : comments.map(c => {
-              const isMe = currentUser && c.user_id === currentUser.user_id;
-              return `
-                <div class="chat-bubble ${isMe ? 'me' : ''}">
-                  ${!isMe ? `<div class="chat-sender">${escapeHtml(c.nama)}</div>` : ''}
-                  <div>${escapeHtml(c.text)}</div>
-                  <div class="chat-time">${formatWaktu(c.timestamp)}</div>
-                </div>
-              `;
-            }).join('');
+        // Tampilkan HANYA 1 komentar terbaru di beranda, sisanya disembunyikan
+        let previewHtml = '';
+        if (comments.length === 0) {
+          previewHtml = `<div class="chat-empty">Belum ada komentar di foto ini.</div>`;
+        } else {
+          const latestComment = comments[comments.length - 1];
+          const hiddenCount = comments.length - 1;
+          previewHtml = `
+            ${hiddenCount > 0 ? `
+              <button class="btn-more-comments" onclick="openCommentsModal('${post.post_id}')">
+                Lihat ${hiddenCount} komentar lainnya...
+              </button>
+            ` : ''}
+            ${buildBubbleHtml(latestComment)}
+          `;
+        }
 
         return `
           <div class="post-card" id="card-${post.post_id}">
@@ -787,7 +1050,7 @@
             ` : ''}
 
             <div class="post-actions">
-              <button class="action-btn" onclick="focusChat('${post.post_id}')">
+              <button class="action-btn" onclick="openCommentsModal('${post.post_id}')">
                 💬 Komentar (${comments.length})
               </button>
               ${downloadUrl ? `
@@ -797,47 +1060,86 @@
               ` : ''}
             </div>
 
-            <div class="chat-section">
-              <div class="chat-list" id="chatlist-${post.post_id}">
-                ${commentsHtml}
-              </div>
+            <div class="chat-preview-section">
+              ${previewHtml}
               <div class="chat-input-row">
-                <input type="text" id="input-${post.post_id}" placeholder="Tulis pesan / komentar..." onkeydown="if(event.key==='Enter') sendComment('${post.post_id}')">
-                <button class="btn-send" onclick="sendComment('${post.post_id}')">Kirim</button>
+                <input type="text" id="input-${post.post_id}" placeholder="Tulis komentar..." onkeydown="if(event.key==='Enter') sendFeedComment('${post.post_id}')">
+                <button class="btn-send" onclick="sendFeedComment('${post.post_id}')">Kirim</button>
               </div>
             </div>
           </div>
         `;
       }).join('');
-
-      posts.forEach(p => {
-        const cl = document.getElementById(`chatlist-${p.post_id}`);
-        if (cl) cl.scrollTop = cl.scrollHeight;
-      });
     }
 
-    function focusChat(postId) {
-      const inp = document.getElementById(`input-${postId}`);
-      if (inp) inp.focus();
+    // ==========================================
+    // POPUP MODAL SEMUA KOMENTAR
+    // ==========================================
+    function openCommentsModal(postId) {
+      activeModalPostId = postId;
+      const post = allPosts.find(p => p.post_id === postId);
+      document.getElementById('modalPostTitle').textContent = post
+        ? `Komentar • ${post.nama}`
+        : 'Semua Komentar';
+
+      renderModalComments(postId);
+      document.getElementById('commentsModal').classList.add('open');
     }
 
-    async function sendComment(postId) {
+    function closeCommentsModal() {
+      activeModalPostId = null;
+      document.getElementById('commentsModal').classList.remove('open');
+      document.getElementById('modalCommentInput').value = '';
+    }
+
+    function renderModalComments(postId) {
+      const listEl = document.getElementById('modalCommentsList');
+      const comments = allCommentsMap[postId] || [];
+
+      if (comments.length === 0) {
+        listEl.innerHTML = `<div class="chat-empty" style="margin-top:20px;">Belum ada komentar. Jadilah yang pertama berkomentar!</div>`;
+      } else {
+        listEl.innerHTML = comments.map(c => buildBubbleHtml(c)).join('');
+        listEl.scrollTop = listEl.scrollHeight;
+      }
+    }
+
+    async function sendFeedComment(postId) {
       const inp = document.getElementById(`input-${postId}`);
       const text = inp.value.trim();
       if (!text) return;
 
       inp.value = '';
       inp.blur();
+      await submitCommentCore(postId, text);
+    }
 
-      const list = document.getElementById(`chatlist-${postId}`);
-      const emptyEl = list.querySelector('.chat-empty');
-      if (emptyEl) emptyEl.remove();
+    async function sendModalComment() {
+      if (!activeModalPostId) return;
+      const inp = document.getElementById('modalCommentInput');
+      const text = inp.value.trim();
+      if (!text) return;
 
-      const tempBubble = document.createElement('div');
-      tempBubble.className = 'chat-bubble me';
-      tempBubble.innerHTML = `<div>${escapeHtml(text)}</div><div class="chat-time">Mengirim...</div>`;
-      list.appendChild(tempBubble);
-      list.scrollTop = list.scrollHeight;
+      inp.value = '';
+      await submitCommentCore(activeModalPostId, text);
+    }
+
+    async function submitCommentCore(postId, text) {
+      // Optimistic update langsung ke state lokal agar tampil seketika di feed maupun popup
+      if (!allCommentsMap[postId]) allCommentsMap[postId] = [];
+      const tempComment = {
+        comment_id: 'TEMP-' + Date.now(),
+        post_id: postId,
+        user_id: currentUser.user_id,
+        nama: currentUser.nama,
+        text: text,
+        timestamp: new Date().toISOString()
+      };
+      allCommentsMap[postId].push(tempComment);
+      renderFeed();
+      if (activeModalPostId === postId) {
+        renderModalComments(postId);
+      }
 
       try {
         const res = await callBackend('addComment', {
