@@ -550,7 +550,7 @@
 
     .upload-box p {
       color: var(--muted);
-      font-size: 14px;
+      font-size: 13px;
       margin-top: 6px;
     }
 
@@ -665,11 +665,11 @@
       <div class="card-box">
         <h3 style="margin-bottom:12px; font-size:17px;">Unggah Foto Baru</h3>
         
-        <input type="file" id="fileInput" accept="image/*" style="display:none" onchange="handleFileSelect(event)">
+        <input type="file" id="fileInput" accept="image/jpeg,image/png,image/webp,image/gif" style="display:none" onchange="handleFileSelect(event)">
         <div class="upload-box" onclick="document.getElementById('fileInput').click()">
           <div style="font-size:32px;">📷</div>
           <strong>Pilih Foto dari Galeri / Kamera</strong>
-          <p>Foto otomatis dikompres agar cepat diunggah</p>
+          <p>Format file: JPG, JPEG, PNG, WEBP, GIF</p>
         </div>
 
         <img id="previewImg" alt="Preview">
@@ -1013,7 +1013,7 @@
         const comments = allCommentsMap[post.post_id] || [];
         const isOwner = currentUser && post.user_id === currentUser.user_id;
 
-        // 1 komentar terakhir & tombol lihat komentar lainnya di bawah posisi tombol Komentar (sebelah kanan)
+        // "Lihat (jumlah) komentar lainnya" di atas 1 komentar terakhir yang terlihat
         let previewHtml = '';
         if (comments.length === 0) {
           previewHtml = `<div class="chat-empty">Belum ada komentar di foto ini.</div>`;
@@ -1022,12 +1022,12 @@
           const hiddenCount = comments.length - 1;
           previewHtml = `
             <div class="comments-right-col">
-              ${buildBubbleHtml(latestComment)}
               ${hiddenCount > 0 ? `
                 <button class="btn-more-comments" onclick="openCommentsModal('${post.post_id}')">
-                  Lihat ${hiddenCount} komentar lainnya...
+                  Lihat ${hiddenCount} komentar lainnya
                 </button>
               ` : ''}
+              ${buildBubbleHtml(latestComment)}
             </div>
           `;
         }
