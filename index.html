@@ -364,6 +364,7 @@
       word-break: break-word;
     }
 
+    /* SINGLE PHOTO IN FEED */
     .post-image-wrap {
       width: 100%;
       background: #000;
@@ -372,6 +373,7 @@
       justify-content: center;
       max-height: 460px;
       overflow: hidden;
+      cursor: pointer;
     }
 
     .post-image-wrap img {
@@ -379,6 +381,138 @@
       max-height: 460px;
       object-fit: contain;
       display: block;
+    }
+
+    /* MULTI PHOTO GRID IN FEED (MAX 2 PHOTOS COMPACT + LIHAT LAINNYA) */
+    .post-multi-wrap {
+      width: 100%;
+      background: #fafafa;
+      border-top: 1px solid var(--border);
+    }
+
+    .post-photo-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 3px;
+      background: #000;
+    }
+
+    .grid-photo-cell {
+      position: relative;
+      height: 175px;
+      overflow: hidden;
+      background: #111;
+      cursor: pointer;
+    }
+
+    .grid-photo-cell img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .grid-more-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.52);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 20px;
+      letter-spacing: 0.3px;
+      text-align: center;
+      padding: 8px;
+    }
+
+    .grid-more-overlay span {
+      font-size: 12px;
+      font-weight: 600;
+      margin-top: 2px;
+      opacity: 0.95;
+    }
+
+    .btn-view-more-media {
+      width: 100%;
+      background: #f0f6ff;
+      border: none;
+      border-top: 1px solid #dbeafe;
+      color: var(--primary);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 9px 14px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-view-more-media:active {
+      background: #e0edff;
+    }
+
+    /* DOCUMENT ATTACHMENTS LIST IN FEED */
+    .doc-attachments-list {
+      padding: 8px 14px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      background: #fff;
+    }
+
+    .doc-item-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      text-decoration: none;
+      color: var(--text);
+    }
+
+    .doc-item-card:active {
+      opacity: 0.75;
+    }
+
+    .doc-item-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .doc-badge {
+      background: var(--primary);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 4px 6px;
+      border-radius: 6px;
+      text-transform: uppercase;
+      flex-shrink: 0;
+    }
+
+    .doc-name {
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .doc-dl-icon {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--primary);
+      flex-shrink: 0;
     }
 
     .post-actions {
@@ -528,7 +662,7 @@
       flex-shrink: 0;
     }
 
-    /* POPUP MODAL SEMUA KOMENTAR (FIT CONTENT, TANPA RUANG KOSONG BAWAH) */
+    /* POPUP MODAL (BERLAKU UNTUK KOMENTAR & GALERI FOTO PENUH) */
     .modal-overlay {
       position: fixed;
       inset: 0;
@@ -557,6 +691,11 @@
       overflow: hidden;
       box-shadow: 0 -4px 20px rgba(0,0,0,0.18);
       animation: slideUp 0.18s ease-out;
+    }
+
+    .modal-sheet.full-height {
+      height: 92vh;
+      max-height: 92vh;
     }
 
     @keyframes slideUp {
@@ -611,6 +750,48 @@
       flex-shrink: 0;
     }
 
+    /* FULL PHOTO GALLERY POPUP ITEMS */
+    .gallery-popup-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+    }
+
+    .gallery-popup-img-wrap {
+      width: 100%;
+      background: #000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .gallery-popup-img-wrap img {
+      width: 100%;
+      max-height: 72vh;
+      object-fit: contain;
+      display: block;
+    }
+
+    .gallery-popup-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 12px;
+      background: #fff;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .gallery-popup-dl {
+      color: var(--primary);
+      font-weight: 700;
+      text-decoration: none;
+    }
+
     /* UPLOAD VIEW */
     .card-box {
       background: var(--card);
@@ -622,7 +803,7 @@
     .upload-box {
       border: 2px dashed var(--border);
       border-radius: 12px;
-      padding: 24px 16px;
+      padding: 22px 16px;
       text-align: center;
       cursor: pointer;
       margin-bottom: 14px;
@@ -635,14 +816,89 @@
       margin-top: 6px;
     }
 
-    #previewImg {
-      width: 100%;
-      max-height: 300px;
-      object-fit: contain;
-      border-radius: 10px;
-      margin-bottom: 14px;
+    .selected-files-list {
       display: none;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .selected-files-list.has-items {
+      display: flex;
+    }
+
+    .selected-file-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+
+    .selected-file-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .selected-file-thumb {
+      width: 44px;
+      height: 44px;
+      border-radius: 8px;
+      object-fit: cover;
       background: #000;
+      flex-shrink: 0;
+    }
+
+    .selected-file-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 8px;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 800;
+      font-size: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-transform: uppercase;
+      flex-shrink: 0;
+    }
+
+    .selected-file-meta {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .selected-file-name {
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .selected-file-size {
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .btn-remove-file {
+      background: #fee2e2;
+      color: var(--danger);
+      border: none;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      flex-shrink: 0;
     }
 
     /* BOTTOM NAVIGATION */
@@ -739,7 +995,7 @@
       <button class="btn-top" id="btnToggleSearch" onclick="openInlineSearch()" aria-label="Cari" title="Cari">🔍</button>
       <div class="inline-search-box" id="inlineSearchBox">
         <span>🔍</span>
-        <input type="text" id="searchInput" placeholder="Cari foto / nama..." oninput="handleSearchInput()">
+        <input type="text" id="searchInput" placeholder="Cari kiriman / nama..." oninput="handleSearchInput()">
         <button class="btn-close-search" onclick="closeInlineSearch()" title="Tutup pencarian">✕</button>
       </div>
       <button class="btn-top" onclick="loadFeed(true)" aria-label="Segarkan" title="Segarkan">↻</button>
@@ -756,26 +1012,26 @@
       </div>
     </div>
 
-    <!-- MENU 2: TAMBAH FOTO / UPLOAD -->
+    <!-- MENU 2: UPLOAD FILE & FOTO -->
     <div id="viewUpload" class="view">
       <div class="card-box">
-        <h3 style="margin-bottom:12px; font-size:17px;">Unggah Foto Baru</h3>
+        <h3 style="margin-bottom:12px; font-size:17px;">Upload File & Foto</h3>
         
-        <input type="file" id="fileInput" accept="image/jpeg,image/png,image/webp,image/gif" style="display:none" onchange="handleFileSelect(event)">
+        <input type="file" id="fileInput" multiple style="display:none" onchange="handleFileSelect(event)">
         <div class="upload-box" onclick="document.getElementById('fileInput').click()">
-          <div style="font-size:32px;">📷</div>
-          <strong>Pilih Foto dari Galeri / Kamera</strong>
-          <p>Format file: JPG, JPEG, PNG, WEBP, GIF</p>
+          <div style="font-size:32px;">📎</div>
+          <strong>Pilih Foto atau Dokumen (Bisa Lebih dari 1)</strong>
+          <p>Mendukung foto (JPG, PNG, WEBP, GIF) maupun dokumen (PDF, Word, Excel, dll)</p>
         </div>
 
-        <img id="previewImg" alt="Preview">
+        <div class="selected-files-list" id="selectedFilesList"></div>
 
         <div class="form-group">
-          <label>Keterangan Foto</label>
-          <textarea id="postCaption" rows="3" placeholder="Tulis keterangan atau cerita tentang foto ini..."></textarea>
+          <label>Keterangan Kiriman</label>
+          <textarea id="postCaption" rows="3" placeholder="Tulis keterangan atau informasi tentang file/foto ini..."></textarea>
         </div>
 
-        <button class="btn" id="btnUpload" onclick="submitPost()">Posting ke Beranda</button>
+        <button class="btn" id="btnUpload" onclick="submitPost()">Kirim ke Beranda</button>
       </div>
     </div>
 
@@ -836,6 +1092,19 @@
     </div>
   </div>
 
+  <!-- POPUP MODAL SEMUA FOTO PENUH (ATURAN SAMA DENGAN POPUP KOMENTAR) -->
+  <div class="modal-overlay" id="photosModal" onclick="if(event.target===this) closePhotosModal(true)">
+    <div class="modal-sheet full-height">
+      <div class="modal-header">
+        <h3 id="modalPhotosTitle">Semua Foto</h3>
+        <button class="btn-close-modal" onclick="closePhotosModal(true)">✕</button>
+      </div>
+      <div class="modal-body" id="modalPhotosList">
+        <!-- Daftar semua foto penuh berbaris ke bawah -->
+      </div>
+    </div>
+  </div>
+
   <!-- BOTTOM NAVIGATION -->
   <nav class="bottom-nav">
     <button class="nav-item active" id="navHome" onclick="switchTab('home')">
@@ -843,8 +1112,8 @@
       <span>Home</span>
     </button>
     <button class="nav-item" id="navUpload" onclick="switchTab('upload')">
-      <span class="nav-icon">➕</span>
-      <span>Tambah Foto</span>
+      <span class="nav-icon">📤</span>
+      <span>Upload</span>
     </button>
     <button class="nav-item" id="navProfile" onclick="switchTab('profile')">
       <span class="nav-icon">👤</span>
@@ -859,15 +1128,16 @@
     const GAS_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbxUEDIkO7fZ-U_4sbw3yaXcwEAmv3fxip51S6zeW8r1ORLyzUOwiJMUB1QdJjtjLvrh7Q/exec";
 
     let currentUser = null;
-    let compressedBase64 = "";
-    let selectedMimeType = "image/jpeg";
+    let selectedFilesQueue = []; // { name, size, mimeType, isImage, base64 }
     let autoRefreshTimer = null;
     let cachedFeedHash = "";
 
     let allPosts = [];
     let allCommentsMap = {};
     let searchQuery = "";
+
     let activeModalPostId = null;
+    let activePhotoModalPostId = null;
     let savedScrollY = 0;
     let modalHistoryPushed = false;
 
@@ -916,19 +1186,26 @@
       }
     }
 
-    // Tangkap tombol kembali (browser / Android back) saat pop up komentar terbuka
+    // Tangkap tombol kembali (browser / Android back) saat pop up komentar atau foto terbuka
     window.addEventListener('popstate', function() {
       if (activeModalPostId) {
         modalHistoryPushed = false;
         closeCommentsModal(false);
       }
+      if (activePhotoModalPostId) {
+        modalHistoryPushed = false;
+        closePhotosModal(false);
+      }
     });
 
     // Cegah scroll halaman utama saat menyentuh backdrop overlay
     document.addEventListener('touchmove', function(e) {
-      if (!activeModalPostId) return;
-      const modalBody = document.getElementById('modalCommentsList');
-      if (!modalBody || !modalBody.contains(e.target)) {
+      if (!activeModalPostId && !activePhotoModalPostId) return;
+      const commentBody = document.getElementById('modalCommentsList');
+      const photoBody = document.getElementById('modalPhotosList');
+      const inComment = activeModalPostId && commentBody && commentBody.contains(e.target);
+      const inPhoto = activePhotoModalPostId && photoBody && photoBody.contains(e.target);
+      if (!inComment && !inPhoto) {
         e.preventDefault();
       }
     }, { passive: false });
@@ -1025,7 +1302,7 @@
       } else if (tab === 'upload') {
         document.getElementById('viewUpload').classList.add('active');
         document.getElementById('navUpload').classList.add('active');
-        document.getElementById('headerSubTitle').textContent = 'Tambah Foto';
+        document.getElementById('headerSubTitle').textContent = 'Upload';
         homeActions.style.display = 'none';
         closeInlineSearch();
       } else if (tab === 'profile') {
@@ -1067,7 +1344,42 @@
     }
 
     // ==========================================
-    // BERANDA (FEED + DOWNLOAD KIRI & KOMENTAR KANAN)
+    // HELPER NORMALISASI LAMPIRAN POSTINGAN
+    // ==========================================
+    function getPostFiles(post) {
+      if (Array.isArray(post.files) && post.files.length > 0) {
+        return post.files.map(f => ({
+          id: f.id,
+          name: f.name || 'Lampiran',
+          mimeType: f.mimeType || 'image/jpeg',
+          isImage: typeof f.isImage === 'boolean' ? f.isImage : String(f.mimeType || '').startsWith('image/')
+        }));
+      }
+      if (post.file_id) {
+        return [{
+          id: post.file_id,
+          name: 'Foto',
+          mimeType: 'image/jpeg',
+          isImage: true
+        }];
+      }
+      return [];
+    }
+
+    function getFileExtensionLabel(name, mimeType) {
+      const cleanName = String(name || '');
+      const dotIdx = cleanName.lastIndexOf('.');
+      if (dotIdx !== -1 && dotIdx < cleanName.length - 1) {
+        return cleanName.slice(dotIdx + 1).slice(0, 5).toUpperCase();
+      }
+      if (String(mimeType || '').includes('pdf')) return 'PDF';
+      if (String(mimeType || '').includes('word') || String(mimeType || '').includes('document')) return 'DOC';
+      if (String(mimeType || '').includes('sheet') || String(mimeType || '').includes('excel')) return 'XLS';
+      return 'FILE';
+    }
+
+    // ==========================================
+    // BERANDA (FEED + MULTI-FOTO & DOKUMEN + KOMENTAR)
     // ==========================================
     async function loadFeed(manual) {
       if (manual) showToast("Memuat terbaru...");
@@ -1138,33 +1450,105 @@
       const container = document.getElementById('feedContainer');
 
       const filteredPosts = searchQuery
-        ? allPosts.filter(p =>
-            String(p.caption || '').toLowerCase().includes(searchQuery) ||
-            String(p.nama || '').toLowerCase().includes(searchQuery) ||
-            String(p.username || '').toLowerCase().includes(searchQuery)
-          )
+        ? allPosts.filter(p => {
+            const files = getPostFiles(p);
+            const matchFileName = files.some(f => String(f.name || '').toLowerCase().includes(searchQuery));
+            return (
+              String(p.caption || '').toLowerCase().includes(searchQuery) ||
+              String(p.nama || '').toLowerCase().includes(searchQuery) ||
+              String(p.username || '').toLowerCase().includes(searchQuery) ||
+              matchFileName
+            );
+          })
         : allPosts;
 
       if (!filteredPosts || filteredPosts.length === 0) {
         if (searchQuery) {
           container.innerHTML = `<div class="card-box" style="text-align:center; color:var(--muted);">Tidak ditemukan konten untuk pencarian "<b>${escapeHtml(searchQuery)}</b>".</div>`;
         } else {
-          container.innerHTML = `<div class="card-box" style="text-align:center; color:var(--muted);">Belum ada foto yang diunggah. Ketuk <b>Tambah Foto</b> di bawah untuk mulai!</div>`;
+          container.innerHTML = `<div class="card-box" style="text-align:center; color:var(--muted);">Belum ada kiriman. Ketuk <b>Upload</b> di bawah untuk mulai membagikan file atau foto!</div>`;
         }
         return;
       }
 
       container.innerHTML = filteredPosts.map(post => {
         const inisial = (post.nama || post.username || 'A').charAt(0).toUpperCase();
-        const imgUrl = post.file_id ? `https://lh3.googleusercontent.com/d/${post.file_id}` : '';
-        const downloadUrl = post.file_id ? `https://drive.google.com/uc?export=download&id=${post.file_id}` : '';
+        const files = getPostFiles(post);
+        const imageFiles = files.filter(f => f.isImage);
+        const docFiles = files.filter(f => !f.isImage);
+
         const comments = allCommentsMap[post.post_id] || [];
         const isOwner = currentUser && String(post.username || '').toLowerCase() === String(currentUser.username || '').toLowerCase();
 
-        // "Lihat (jumlah) komentar lainnya" di sebelah kiri (bawah Download), 1 komentar terakhir di kanan
+        // Bagian Tampilan Foto (1 foto penuh vs >1 foto tampil 2 kecil + Lihat lainnya)
+        let photosHtml = '';
+        if (imageFiles.length === 1) {
+          const singleImgUrl = `https://lh3.googleusercontent.com/d/${imageFiles[0].id}`;
+          photosHtml = `
+            <div class="post-image-wrap" onclick="openPhotosModal('${post.post_id}')">
+              <img src="${singleImgUrl}" loading="lazy" alt="Foto">
+            </div>
+          `;
+        } else if (imageFiles.length > 1) {
+          const firstTwo = imageFiles.slice(0, 2);
+          const remainingCount = imageFiles.length - 2;
+          photosHtml = `
+            <div class="post-multi-wrap">
+              <div class="post-photo-grid-2">
+                ${firstTwo.map((imgItem, idx) => {
+                  const thumbUrl = `https://lh3.googleusercontent.com/d/${imgItem.id}`;
+                  const showBadgeOnSecond = (idx === 1 && remainingCount > 0);
+                  return `
+                    <div class="grid-photo-cell" onclick="openPhotosModal('${post.post_id}')">
+                      <img src="${thumbUrl}" loading="lazy" alt="Foto ${idx + 1}">
+                      ${showBadgeOnSecond ? `
+                        <div class="grid-more-overlay">
+                          +${remainingCount}
+                          <span>Lihat lainnya</span>
+                        </div>
+                      ` : ''}
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+              <button class="btn-view-more-media" onclick="openPhotosModal('${post.post_id}')">
+                🖼️ Lihat lainnya (${imageFiles.length} foto)
+              </button>
+            </div>
+          `;
+        }
+
+        // Bagian Lampiran Dokumen (PDF, DOC, XLS, dll)
+        let docsHtml = '';
+        if (docFiles.length > 0) {
+          docsHtml = `
+            <div class="doc-attachments-list">
+              ${docFiles.map(doc => {
+                const dlUrl = `https://drive.google.com/uc?export=download&id=${doc.id}`;
+                const extBadge = getFileExtensionLabel(doc.name, doc.mimeType);
+                return `
+                  <a class="doc-item-card" href="${dlUrl}" target="_blank" rel="noopener">
+                    <div class="doc-item-left">
+                      <span class="doc-badge">${escapeHtml(extBadge)}</span>
+                      <span class="doc-name">${escapeHtml(doc.name)}</span>
+                    </div>
+                    <span class="doc-dl-icon">⬇️ Unduh</span>
+                  </a>
+                `;
+              }).join('')}
+            </div>
+          `;
+        }
+
+        // Baris Aksi (Download jika 1 foto tunggal + Komentar)
+        const singleDownloadUrl = (imageFiles.length === 1 && docFiles.length === 0)
+          ? `https://drive.google.com/uc?export=download&id=${imageFiles[0].id}`
+          : '';
+
+        // Komentar terakhir & Lihat komentar lainnya
         let previewHtml = '';
         if (comments.length === 0) {
-          previewHtml = `<div class="chat-empty">Belum ada komentar di foto ini.</div>`;
+          previewHtml = `<div class="chat-empty">Belum ada komentar di kiriman ini.</div>`;
         } else {
           const latestComment = comments[comments.length - 1];
           const hiddenCount = comments.length - 1;
@@ -1199,17 +1583,19 @@
 
             ${post.caption ? `<div class="post-caption">${escapeHtml(post.caption)}</div>` : ''}
 
-            ${imgUrl ? `
-              <div class="post-image-wrap">
-                <img src="${imgUrl}" loading="lazy" alt="Foto">
-              </div>
-            ` : ''}
+            ${photosHtml}
+            ${docsHtml}
 
             <div class="post-actions">
-              ${downloadUrl ? `
-                <a class="action-btn" href="${downloadUrl}" target="_blank" rel="noopener">
+              ${singleDownloadUrl ? `
+                <a class="action-btn" href="${singleDownloadUrl}" target="_blank" rel="noopener">
                   ⬇️ Download
                 </a>
+              ` : ''}
+              ${imageFiles.length > 1 ? `
+                <button class="action-btn" onclick="openPhotosModal('${post.post_id}')">
+                  🖼️ Semua Foto (${imageFiles.length})
+                </button>
               ` : ''}
               <button class="action-btn" onclick="openCommentsModal('${post.post_id}')">
                 💬 Komentar (${comments.length})
@@ -1229,9 +1615,10 @@
     }
 
     // ==========================================
-    // POPUP MODAL SEMUA KOMENTAR (LOCK SCROLL + FIT HEIGHT + BACK HANDLER)
+    // LOCK SCROLL HELPER (DIPAKAI POPUP KOMENTAR & POPUP FOTO)
     // ==========================================
     function lockBackgroundScroll() {
+      if (document.body.classList.contains('modal-open')) return;
       savedScrollY = window.scrollY || window.pageYOffset || 0;
       document.body.classList.add('modal-open');
       document.body.style.position = 'fixed';
@@ -1242,6 +1629,7 @@
     }
 
     function unlockBackgroundScroll() {
+      if (!document.body.classList.contains('modal-open')) return;
       document.body.classList.remove('modal-open');
       document.body.style.position = '';
       document.body.style.top = '';
@@ -1251,8 +1639,67 @@
       window.scrollTo(0, savedScrollY);
     }
 
-    function openCommentsModal(postId) {
+    // ==========================================
+    // POPUP MODAL SEMUA FOTO PENUH (BERBARIS KE BAWAH)
+    // ==========================================
+    function openPhotosModal(postId) {
+      if (!activeModalPostId && !activePhotoModalPostId) {
+        lockBackgroundScroll();
+      }
+      activePhotoModalPostId = postId;
+
+      if (!modalHistoryPushed) {
+        history.pushState({ modal: 'photos', postId: postId }, '');
+        modalHistoryPushed = true;
+      }
+
+      const post = allPosts.find(p => p.post_id === postId);
+      const imageFiles = post ? getPostFiles(post).filter(f => f.isImage) : [];
+
+      document.getElementById('modalPhotosTitle').textContent = post
+        ? `Foto (${imageFiles.length}) • ${post.nama}`
+        : `Semua Foto (${imageFiles.length})`;
+
+      const listEl = document.getElementById('modalPhotosList');
+      listEl.innerHTML = imageFiles.map((imgItem, idx) => {
+        const fullUrl = `https://lh3.googleusercontent.com/d/${imgItem.id}`;
+        const dlUrl = `https://drive.google.com/uc?export=download&id=${imgItem.id}`;
+        return `
+          <div class="gallery-popup-item">
+            <div class="gallery-popup-img-wrap">
+              <img src="${fullUrl}" loading="lazy" alt="Foto ${idx + 1}">
+            </div>
+            <div class="gallery-popup-bar">
+              <span>Foto ${idx + 1} dari ${imageFiles.length}</span>
+              <a class="gallery-popup-dl" href="${dlUrl}" target="_blank" rel="noopener">⬇️ Download</a>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      listEl.scrollTop = 0;
+      document.getElementById('photosModal').classList.add('open');
+    }
+
+    function closePhotosModal(fromUiButton = false) {
+      if (!activePhotoModalPostId) return;
+      activePhotoModalPostId = null;
+      document.getElementById('photosModal').classList.remove('open');
       if (!activeModalPostId) {
+        unlockBackgroundScroll();
+      }
+
+      if (fromUiButton && modalHistoryPushed) {
+        modalHistoryPushed = false;
+        history.back();
+      }
+    }
+
+    // ==========================================
+    // POPUP MODAL SEMUA KOMENTAR
+    // ==========================================
+    function openCommentsModal(postId) {
+      if (!activeModalPostId && !activePhotoModalPostId) {
         lockBackgroundScroll();
       }
       activeModalPostId = postId;
@@ -1276,7 +1723,9 @@
       activeModalPostId = null;
       document.getElementById('commentsModal').classList.remove('open');
       document.getElementById('modalCommentInput').value = '';
-      unlockBackgroundScroll();
+      if (!activePhotoModalPostId) {
+        unlockBackgroundScroll();
+      }
 
       if (fromUiButton && modalHistoryPushed) {
         modalHistoryPushed = false;
@@ -1350,7 +1799,7 @@
     }
 
     async function removePost(postId) {
-      if (!confirm("Hapus foto dan postingan ini?")) return;
+      if (!confirm("Hapus kiriman beserta semua lampiran ini?")) return;
       showToast("Menghapus...");
       try {
         const res = await callBackend('deletePost', {
@@ -1358,7 +1807,7 @@
           username: currentUser.username
         });
         if (res.status === 'ok') {
-          showToast("Postingan dihapus");
+          showToast("Kiriman dihapus");
           loadFeed(true);
         } else {
           showToast(res.message || "Gagal menghapus");
@@ -1369,79 +1818,170 @@
     }
 
     // ==========================================
-    // UPLOAD & KOMPRESI FOTO
+    // UPLOAD MULTI-FILE & MULTI-FOTO (KOMPRESI OTOMATIS UNTUK FOTO)
     // ==========================================
-    function handleFileSelect(event) {
-      const file = event.target.files[0];
-      if (!file) return;
+    function formatBytes(bytes) {
+      if (!bytes) return '0 KB';
+      if (bytes < 1024 * 1024) return Math.max(1, Math.round(bytes / 1024)) + ' KB';
+      return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+    }
 
-      const reader = new FileReader();
-      reader.onload = function(e) {
-        const img = new Image();
-        img.onload = function() {
-          const canvas = document.createElement('canvas');
-          const MAX_WIDTH = 1080;
-          let width = img.width;
-          let height = img.height;
+    function processSingleFile(file) {
+      return new Promise((resolve, reject) => {
+        const isImage = file.type && file.type.startsWith('image/');
+        const reader = new FileReader();
 
-          if (width > MAX_WIDTH) {
-            height = Math.round((height * MAX_WIDTH) / width);
-            width = MAX_WIDTH;
+        reader.onload = function(e) {
+          if (isImage) {
+            const img = new Image();
+            img.onload = function() {
+              const canvas = document.createElement('canvas');
+              const MAX_WIDTH = 1080;
+              let width = img.width;
+              let height = img.height;
+
+              if (width > MAX_WIDTH) {
+                height = Math.round((height * MAX_WIDTH) / width);
+                width = MAX_WIDTH;
+              }
+
+              canvas.width = width;
+              canvas.height = height;
+              const ctx = canvas.getContext('2d');
+              ctx.drawImage(img, 0, 0, width, height);
+
+              const compressed = canvas.toDataURL('image/jpeg', 0.8);
+              resolve({
+                name: file.name,
+                size: file.size,
+                mimeType: 'image/jpeg',
+                isImage: true,
+                base64: compressed
+              });
+            };
+            img.onerror = function() {
+              resolve({
+                name: file.name,
+                size: file.size,
+                mimeType: file.type || 'image/jpeg',
+                isImage: true,
+                base64: e.target.result
+              });
+            };
+            img.src = e.target.result;
+          } else {
+            resolve({
+              name: file.name,
+              size: file.size,
+              mimeType: file.type || 'application/octet-stream',
+              isImage: false,
+              base64: e.target.result
+            });
           }
-
-          canvas.width = width;
-          canvas.height = height;
-          const ctx = canvas.getContext('2d');
-          ctx.drawImage(img, 0, 0, width, height);
-
-          compressedBase64 = canvas.toDataURL('image/jpeg', 0.8);
-          selectedMimeType = 'image/jpeg';
-
-          const preview = document.getElementById('previewImg');
-          preview.src = compressedBase64;
-          preview.style.display = 'block';
         };
-        img.src = e.target.result;
-      };
-      reader.readAsDataURL(file);
+
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handleFileSelect(event) {
+      const files = Array.from(event.target.files || []);
+      if (files.length === 0) return;
+
+      for (const file of files) {
+        if (file.size > 15 * 1024 * 1024) {
+          showToast(`File "${file.name}" melebihi batas 15 MB`);
+          continue;
+        }
+        try {
+          const processed = await processSingleFile(file);
+          selectedFilesQueue.push(processed);
+        } catch (err) {
+          showToast(`Gagal membaca file "${file.name}"`);
+        }
+      }
+
+      event.target.value = "";
+      renderSelectedFiles();
+    }
+
+    function removeQueuedFile(index) {
+      selectedFilesQueue.splice(index, 1);
+      renderSelectedFiles();
+    }
+
+    function renderSelectedFiles() {
+      const listEl = document.getElementById('selectedFilesList');
+      if (selectedFilesQueue.length === 0) {
+        listEl.classList.remove('has-items');
+        listEl.innerHTML = '';
+        return;
+      }
+
+      listEl.classList.add('has-items');
+      listEl.innerHTML = selectedFilesQueue.map((item, idx) => {
+        const previewBadge = item.isImage
+          ? `<img class="selected-file-thumb" src="${item.base64}" alt="Preview">`
+          : `<div class="selected-file-icon">${escapeHtml(getFileExtensionLabel(item.name, item.mimeType))}</div>`;
+
+        return `
+          <div class="selected-file-row">
+            <div class="selected-file-info">
+              ${previewBadge}
+              <div class="selected-file-meta">
+                <div class="selected-file-name">${escapeHtml(item.name)}</div>
+                <div class="selected-file-size">${formatBytes(item.size)}</div>
+              </div>
+            </div>
+            <button type="button" class="btn-remove-file" onclick="removeQueuedFile(${idx})" title="Hapus lampiran">✕</button>
+          </div>
+        `;
+      }).join('');
     }
 
     async function submitPost() {
       const caption = document.getElementById('postCaption').value.trim();
-      if (!compressedBase64 && !caption) {
-        showToast("Pilih foto atau isi keterangan terlebih dahulu!");
+      if (selectedFilesQueue.length === 0 && !caption) {
+        showToast("Pilih file/foto atau isi keterangan terlebih dahulu!");
         return;
       }
 
       const btn = document.getElementById('btnUpload');
       btn.disabled = true;
-      btn.textContent = "Mengunggah...";
+      btn.textContent = selectedFilesQueue.length > 1
+        ? `Mengupload ${selectedFilesQueue.length} file...`
+        : "Mengupload...";
 
       try {
         const res = await callBackend('uploadPost', {
           username: currentUser.username,
           nama: currentUser.nama,
           caption: caption,
-          imageBase64: compressedBase64,
-          mimeType: selectedMimeType
+          files: selectedFilesQueue.map(f => ({
+            name: f.name,
+            mimeType: f.mimeType,
+            isImage: f.isImage,
+            base64: f.base64
+          }))
         });
 
         if (res.status === 'ok') {
-          showToast("Berhasil diposting!");
-          compressedBase64 = "";
+          showToast("Berhasil dikirim ke beranda!");
+          selectedFilesQueue = [];
           document.getElementById('fileInput').value = "";
-          document.getElementById('previewImg').style.display = "none";
+          renderSelectedFiles();
           document.getElementById('postCaption').value = "";
           switchTab('home');
           loadFeed(true);
         } else {
-          showToast(res.message || "Gagal mengunggah");
+          showToast(res.message || "Gagal mengupload");
         }
       } catch (e) {
-        showToast("Gagal mengunggah foto");
+        showToast("Gagal mengupload file");
       } finally {
         btn.disabled = false;
-        btn.textContent = "Posting ke Beranda";
+        btn.textContent = "Kirim ke Beranda";
       }
     }
 
